@@ -80,3 +80,121 @@
   .pill { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:#e6f4ec; color:#1f7a4d; margin-top:6px; }
 </style>
 </head>
+<body>
+<div class="app">
+
+  <!-- AUTH -->
+  <div class="screen show" id="s-auth">
+    <header class="hdr"><div class="logo">نهار <span>خدمة</span></div>
+      <h1 id="authTitle">مرحباً بك</h1><p>سجّل دخولك بالبريد الإلكتروني</p></header>
+    <div class="wrap" style="margin-top:-36px">
+      <div class="card">
+        <div class="seg" style="padding:0">
+          <button id="tLogin" class="on" onclick="authTab('login')">تسجيل الدخول</button>
+          <button id="tSignup" onclick="authTab('signup')">إنشاء حساب</button>
+        </div>
+        <div id="signupOnly" style="display:none">
+          <div class="roles">
+            <button class="rbtn on" data-r="seeker" onclick="setRole('seeker')"><span class="e">🎯</span><b>طالب عمل</b></button>
+            <button class="rbtn" data-r="employer" onclick="setRole('employer')"><span class="e">🏢</span><b>صاحب عمل</b></button>
+          </div>
+          <div class="field"><label>الاسم الكامل</label><input id="fName" placeholder="مثال: يوسف بن علي"></div>
+          <div class="field"><label>اسم المؤسسة (اختياري)</label><input id="fOrg" placeholder="مثال: مطعم الأصالة"></div>
+          <div class="field"><label>رقم الهاتف</label><input id="fPhone" inputmode="tel" placeholder="05 XX XX XX XX"></div>
+          <div class="field"><label>الولاية</label>
+            <select id="fWilaya"><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option></select></div>
+        </div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" inputmode="email" placeholder="name@example.com"></div>
+        <div class="field"><label>كلمة المرور</label><input id="fPass" type="password" placeholder="6 أحرف على الأقل"></div>
+        <div class="err" id="authErr"></div>
+        <button class="btn" id="authBtn" onclick="doAuth()">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="s-home">
+    <header class="hdr sm"><div class="logo">نهار <span>خدمة</span></div><p>لقّي خدمتك، وانشر خدمتك</p></header>
+    <div class="seg" style="margin-top:12px">
+      <button id="mJob" class="on" onclick="setKind('job')">عروض العمل</button>
+      <button id="mSvc" onclick="setKind('service')">الخدمات</button>
+    </div>
+    <div class="wrap" style="margin-top:12px">
+      <div class="row">
+        <select id="fltWilaya" onchange="loadListings()" style="flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--border);background:#fff">
+          <option value="">كل الولايات</option><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option>
+        </select>
+      </div>
+      <div id="list" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="screen" id="s-detail">
+    <header class="hdr sm"><button class="back" onclick="go('home')">→</button>
+      <h1 id="dTitle" style="font-size:18px"></h1><p id="dOrg"></p></header>
+    <div class="wrap" style="margin-top:12px">
+      <div class="card">
+        <div class="meta" id="dMeta"></div>
+        <p id="dDesc" style="font-size:14px;line-height:1.9;color:#3f4f48;margin-top:12px;white-space:pre-wrap"></p>
+        <div id="dAction"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGES LIST -->
+  <div class="screen" id="s-messages">
+    <header class="hdr sm"><h1 style="margin-top:0">الرسائل</h1><p id="msgRole"></p></header>
+    <div class="notice"><b>قواعد التواصل:</b> المحادثة متاحة فقط بين طالب العمل وصاحب العمل حول عرض وظيفة. لا تُشارك أرقام الهاتف أو الحسابات الخارجية.</div>
+    <div style="padding-top:12px" id="convList"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="s-chat">
+    <div class="chatHead"><button class="back" onclick="go('messages')">→</button>
+      <div style="flex:1"><b id="cName"></b><small id="cSub"></small></div></div>
+    <div class="jobbar" id="cJob"></div>
+    <div class="msgs" id="msgs"></div>
+    <div style="height:120px"></div>
+    <div class="composer"><textarea id="input" rows="1" placeholder="اكتب رسالتك..."></textarea><button onclick="sendMsg()">➤</button></div>
+  </div>
+
+  <!-- POST JOB -->
+  <div class="screen" id="s-post">
+    <header class="hdr sm"><h1 style="margin-top:0">نشر عرض عمل</h1><p>يظهر لطالبي العمل في ولايتك</p></header>
+    <div class="wrap" style="margin-top:12px">
+      <div class="card">
+        <div class="field" style="margin-top:0"><label>نوع الإعلان</label>
+          <div class="seg" style="padding:0"><button id="pKindJob" class="on" onclick="setPostKind('job')">وظيفة</button><button id="pKindSvc" onclick="setPostKind('service')">خدمة</button></div></div>
+        <div class="field"><label>المسمى</label><input id="pTitle" placeholder="مثال: طاهٍ مساعد"></div>
+        <div class="field"><label>المجال</label>
+          <select id="pCat"><option value="it">الإعلام الآلي</option><option value="rest">المطاعم</option><option value="build">البناء</option><option value="health">الصحة</option><option value="craft">الحرف</option><option value="home">المنزل</option><option value="trans">النقل</option><option value="other">أخرى</option></select></div>
+        <div class="field"><label>الولاية</label>
+          <select id="pWilaya"><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option></select></div>
+        <div class="field"><label>المؤسسة</label><input id="pOrg" placeholder="اسم المؤسسة"></div>
+        <div class="field"><label>الراتب أو السعر</label><input id="pPay" placeholder="مثال: 35,000 د.ج أو حسب الاتفاق"></div>
+        <div class="field"><label>الوصف</label><textarea id="pDesc" placeholder="المهام والمتطلبات وساعات الدوام (40 حرفاً على الأقل)"></textarea></div>
+        <div class="err" id="postErr"></div>
+        <button class="btn" onclick="publishListing()">نشر العرض</button>
+        <p class="hint" style="margin-top:10px">التواصل مع المرشحين يتم داخل المنصة فقط. لا تضع أرقام الهاتف أو الروابط في الوصف.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="screen" id="s-profile">
+    <header class="hdr sm"><h1 style="margin-top:0">حسابي</h1></header>
+    <div class="wrap" style="margin-top:12px">
+      <div class="card">
+        <h3 id="pName"></h3>
+        <p class="sub" id="pInfo"></p>
+        <span class="pill" id="pRole"></span>
+      </div>
+      <button class="btn alt" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<div class="toast" id="toast"></div>

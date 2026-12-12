@@ -679,3 +679,79 @@ async function openListing(id){
   go('detail');
 }
 </script>
+<script>
+/* ===== التواصل بين صاحب العمل والباحث ===== */
+async function contactOwner(){
+  if(!me)return go('auth');
+  const l=curListing;
+  if(l.owner_id===me.id)return toast('هذا إعلانك',true);
+  const seekerId = l.kind==='seeker' ? l.owner_id : me.id;
+  const employerId = l.kind==='seeker' ? me.id : l.owner_id;
+  let {data:conv}=await sb.from('conversations').select('*')
+    .eq('listing_id',l.id).eq('seeker_id',seekerId).eq('employer_id',employerId).maybeSingle();
+  if(!conv){
+    const {data,error}=await sb.from('conversations')
+      .insert({listing_id:l.id,seeker_id:seekerId,employer_id:employerId}).select().single();
+    if(error)return toast(tr(error.message),true);
+    conv=data;
+    await sb.from('messages').insert({
+      conversation_id:conv.id, sender_id:me.id,
+      body: l.kind==='seeker'
+        ? 'مرحباً، اطلعت على طلبك وأود التواصل معك بخصوص فرصة عمل.'
+        : 'مرحباً، أود الاستفسار عن إعلانك.'
+    });
+  }
+  openChat(conv,l);
+}
+
+async function openListing(id){
+  const {data:l}=await sb.from('listings').select('*').eq('id',id).single();
+  curListing=l;
+  $('dTitle').textContent=l.title;
+  $('dMeta').innerHTML=`<span class="chip">📍 ${esc(l.wilaya)}</span><span class="chip">${esc(l.org_name||'')}</span><span class="chip pay">${esc(l.pay_text||'حسب الاتفاق')}</span>`;
+  $('dDesc').textContent=l.description;
+  let bar='';
+  const mine = me && l.owner_id===me.id;
+  if(!me) bar=`<button class="btn" style="grid-column:1/-1" onclick="go('auth')">سجّل الدخول للتواصل</button>`;
+  else if(mine) bar=`<button class="btn alt" style="grid-column:1/-1" onclick="go('messages')">رسائلي</button>`;
+  else if(l.kind==='job'&&me.role==='seeker') bar=`<button class="btn alt" onclick="contactOwner()">💬 راسل</button><button class="btn" onclick="applyJob()">تقدّم الآن</button>`;
+  else if(l.kind==='job') bar=`<button class="btn alt" style="grid-column:1/-1" onclick="go('messages')">رسائلي</button>`;
+  else if(l.kind==='seeker'&&me.role==='employer') bar=`<button class="btn alt" onclick="go('messages')">رسائلي</button><button class="btn" onclick="contactOwner()">💬 تواصل مع صاحب الطلب</button>`;
+  else if(l.kind==='seeker') bar=`<button class="btn alt" style="grid-column:1/-1" onclick="go('jobs')">رجوع إلى الوظائف</button>`;
+  else bar=`<button class="btn alt" onclick="go('messages')">رسائلي</button><button class="btn" onclick="contactOwner()">💬 تواصل</button>`;
+  $('dBar').innerHTML=bar;
+  go('detail');
+}
+
+async function loadThreads(){
+  if(!me){$('convList').innerHTML='<div class="empty"><b>سجّل الدخول</b>لعرض رسائلك.</div>';return;}
+  $('msgRole').textContent='محادثاتك';
+  const {data}=await sb.from('conversations')
+    .select('*, listings(title,org_name), seeker:profiles!conversations_seeker_id_fkey(full_name), employer:profiles!conversations_employer_id_fkey(full_name,org_name)')
+    .or(`seeker_id.eq.${me.id},employer_id.eq.${me.id}`)
+    .order('created_at',{ascending:false});
+  if(!data||!data.length){$('convList').innerHTML='<div class="empty"><b>لا توجد محادثات بعد</b>ستظهر هنا محادثاتك.</div>';return;}
+  $('convList').innerHTML=data.map(c=>{
+    const iAmEmployer=c.employer_id===me.id;
+    const other=iAmEmployer?c.seeker?.full_name:(c.employer?.org_name||c.employer?.full_name);
+    return `<div class="conv" onclick="openChatById(${c.id})"><div class="cav">${iAmEmployer?'👤':'🏢'}</div>
+      <div style="flex:1;min-width:0"><div class="nm">${esc(other)}</div><div class="jb">${esc(c.listings?.title||'')}</div></div></div>`;
+  }).join('');
+  refreshUnread();
+}
+
+async function openChat(conv,l){
+  thread=conv;
+  const iAmEmployer=conv.employer_id===me.id;
+  $('cName').textContent = l?.kind==='seeker'
+    ? (iAmEmployer ? (l.org_name||'طالب عمل') : 'صاحب عمل')
+    : (iAmEmployer ? 'مرشح' : (l?.org_name||'صاحب العمل'));
+  $('cSub').textContent = iAmEmployer ? 'أنت صاحب العمل' : 'أنت طالب العمل';
+  $('cJob').textContent=(l?.title||'')+' · '+(l?.wilaya||'');
+  go('chat');
+  await renderMsgs();
+  await sb.from('messages').update({is_read:true}).eq('conversation_id',conv.id).neq('sender_id',me.id).eq('is_read',false);
+  if(poll)clearInterval(poll);
+  poll=setInterval(renderMsgs,4000);
+}
+</script>

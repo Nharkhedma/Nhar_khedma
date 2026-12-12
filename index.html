@@ -759,3 +759,27 @@ async function openChat(conv,l){
 .dbar{bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important;z-index:35 !important;border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.35)}
 #s-detail > div[style*="height:110px"]{height:190px !important}
 </style>
+<style>
+.dbar{
+  position:static !important;
+  transform:none !important;
+  left:auto !important;
+  bottom:auto !important;
+  width:100% !important;
+  max-width:none !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin-top:18px;
+  z-index:auto !important;
+}
+#s-detail > div[style*="height:110px"]{display:none !important}
+</style>
+<script>
+(function(){
+  const box=document.querySelector('#s-detail .dbox');
+  const bar=document.getElementById('dBar');
+  if(box&&bar)box.appendChild(bar);
+})();
+</script>

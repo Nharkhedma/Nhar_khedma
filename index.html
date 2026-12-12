@@ -3,488 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>نهار خدمة</title>
+<meta name="theme-color" content="#0b1411">
+<title>نهار خدمة | Nhar Khadma</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-  :root { --green:#0b3d2e; --green-2:#145c45; --green-3:#1f7a5c; --gold:#d9a441; --gold-2:#f2c86b; --cream:#faf7f0; --text:#1d2a25; --muted:#6b7a73; --border:#ebe5d6; --err:#b3261e; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:"Cairo",system-ui,sans-serif; background:#e4dfd1; color:var(--text); display:flex; justify-content:center; min-height:100vh; }
-  .app { width:100%; max-width:430px; background:var(--cream); min-height:100vh; position:relative; padding-bottom:84px; overflow-x:hidden; }
-  .screen { display:none; } .screen.show { display:block; }
-  .hdr { background:radial-gradient(circle at 85% 10%,rgba(217,164,65,.3),transparent 40%),linear-gradient(160deg,var(--green),#072a20); color:#fff; padding:18px 18px 56px; border-radius:0 0 30px 30px; }
-  .hdr.sm { padding-bottom:20px; border-radius:0 0 22px 22px; }
-  .hdr h1 { font-size:21px; font-weight:800; margin-top:10px; }
-  .hdr p { font-size:13px; opacity:.85; margin-top:4px; }
-  .logo { font-weight:800; font-size:19px; }
-  .logo span { color:var(--gold-2); }
-  .wrap { padding:0 16px; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:20px; padding:14px; margin-bottom:12px; }
-  .card.feat { border:1.5px solid var(--gold); }
-  .card h3 { font-size:15px; font-weight:800; }
-  .sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
-  .meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
-  .meta span { font-size:12px; background:var(--cream); padding:5px 9px; border-radius:9px; color:#41504a; }
-  .meta .pay { background:#e6f1ea; color:var(--green); font-weight:800; }
-  .btn { width:100%; background:var(--green); color:#fff; border:none; border-radius:14px; padding:13px; font:inherit; font-weight:800; font-size:15px; cursor:pointer; margin-top:10px; }
-  .btn.alt { background:#fff; color:var(--green); border:1.5px solid var(--border); }
-  .btn:disabled { opacity:.5; }
-  .row { display:flex; gap:8px; }
-  .row > * { flex:1; }
-  .seg { display:flex; gap:6px; padding:12px 16px 0; }
-  .seg button { flex:1; font:inherit; font-size:13px; font-weight:700; padding:9px; border-radius:12px; border:1px solid var(--border); background:#fff; color:var(--muted); cursor:pointer; }
-  .seg button.on { background:var(--green); color:#fff; border-color:var(--green); }
-  .field { margin-top:12px; }
-  .field label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
-  .field input,.field select,.field textarea { width:100%; font:inherit; font-size:14.5px; padding:12px 13px; border-radius:13px; border:1px solid var(--border); background:var(--cream); color:var(--text); outline:none; }
-  .field textarea { min-height:110px; resize:vertical; line-height:1.7; }
-  .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--green-3); background:#fff; }
-  .hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.6; }
-  .err { color:var(--err); font-size:12.5px; margin-top:8px; display:none; line-height:1.6; }
-  .err.show { display:block; }
-  .roles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-  .rbtn { border:1.5px solid var(--border); border-radius:16px; padding:14px 8px; text-align:center; background:#fff; font:inherit; cursor:pointer; color:var(--text); }
-  .rbtn .e { font-size:24px; display:block; }
-  .rbtn b { font-size:13.5px; display:block; margin-top:3px; }
-  .rbtn.on { border-color:var(--green); background:#f1f7f3; }
-  .empty { text-align:center; color:var(--muted); padding:30px 12px; font-size:14px; background:#fff; border:1px dashed var(--border); border-radius:18px; }
-  .notice { margin:12px 16px 0; background:#fff4e0; border:1px solid #f0c77a; color:#6b4a10; font-size:12.5px; line-height:1.7; padding:10px 12px; border-radius:14px; }
-  .conv { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--border); border-radius:18px; padding:12px; margin:0 16px 10px; cursor:pointer; }
-  .conv .av { width:46px; height:46px; border-radius:15px; background:#e6f1ea; display:grid; place-items:center; font-size:21px; flex:0 0 auto; }
-  .conv .nm { font-weight:800; font-size:14.5px; }
-  .conv .jb { font-size:12px; color:var(--green-3); font-weight:700; margin-top:2px; }
-  .conv .lt { font-size:12.5px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .chatHead { background:#fff; border-bottom:1px solid var(--border); padding:12px 14px; display:flex; gap:10px; align-items:center; }
-  .chatHead b { font-size:14.5px; display:block; }
-  .chatHead small { font-size:12px; color:var(--muted); }
-  .back { width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:16px; }
-  .jobbar { background:#eef7f2; color:var(--green-2); font-size:12.5px; padding:8px 14px; font-weight:700; border-bottom:1px solid var(--border); }
-  .msgs { padding:14px; display:flex; flex-direction:column; gap:8px; min-height:50vh; }
-  .bub { max-width:78%; padding:10px 13px; border-radius:16px; font-size:14px; line-height:1.7; background:#fff; border:1px solid var(--border); align-self:flex-start; word-wrap:break-word; }
-  .bub.me { background:var(--green); color:#fff; border-color:var(--green); align-self:flex-end; }
-  .bub .mt { font-size:10.5px; color:var(--muted); margin-top:4px; }
-  .bub.me .mt { color:rgba(255,255,255,.7); }
-  .sysb { align-self:center; font-size:12px; color:#8a5a10; background:#fff4e0; border:1px solid #f0c77a; padding:8px 12px; border-radius:12px; max-width:92%; text-align:center; line-height:1.6; }
-  .composer { position:fixed; bottom:84px; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:#fff; border-top:1px solid var(--border); padding:10px 12px; display:flex; gap:8px; align-items:flex-end; }
-  .composer textarea { flex:1; font:inherit; font-size:14px; border:1px solid var(--border); background:var(--cream); border-radius:18px; padding:10px 14px; resize:none; max-height:100px; outline:none; }
-  .composer button { width:42px; height:42px; border-radius:50%; border:none; background:var(--green); color:#fff; cursor:pointer; font-size:17px; }
-  .nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 6px; z-index:20; }
-  .nav button { background:none; border:none; font:inherit; font-size:11.5px; color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; position:relative; }
-  .nav button .ni { font-size:19px; }
-  .nav button.on { color:var(--green); font-weight:700; }
-  .nav .dot { position:absolute; top:0; right:24%; background:var(--gold); color:var(--green); font-size:10px; font-weight:800; min-width:18px; height:18px; border-radius:9px; display:none; place-items:center; padding:0 5px; }
-  .nav .dot.show { display:grid; }
-  .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-20px); background:var(--green); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; opacity:0; transition:.3s; pointer-events:none; z-index:60; max-width:92%; text-align:center; }
-  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  .toast.err { background:var(--err); }
-  .pill { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:#e6f4ec; color:#1f7a4d; margin-top:6px; }
+:root{--g:#3eae7e;--g2:#2d8c63;--gd:#0f2a21;--bg:#0b1411;--card:#111f1a;--card2:#152820;--line:#1f3a2f;--tx:#eef5f1;--mu:#8ea79b;--err:#e5534b;--gold:#e7b75c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#060d0a}
+body{font-family:"Cairo",system-ui,sans-serif;color:var(--tx);display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;background:var(--bg);min-height:100vh;position:relative;padding-bottom:90px;overflow-x:hidden}
+.screen{display:none;animation:fi .25s ease}.screen.show{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* الرأس */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+.brand{text-align:right}
+.brand b{display:block;font-size:20px;font-weight:800}
+.brand small{display:block;font-size:10.5px;letter-spacing:3px;color:var(--mu);margin-top:2px}
+.mark{width:44px;height:44px;border-radius:14px;background:var(--g);color:#0b1411;display:grid;place-items:center;font-weight:800;font-size:20px}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;font-size:16px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#0b1411;display:grid;place-items:center;font-weight:800;cursor:pointer}
+
+/* الهيرو */
+.hero{margin:8px 14px 0;border-radius:26px;padding:22px 18px 18px;background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.18),transparent 45%),linear-gradient(150deg,#3eae7e,#2a7f5a);color:#fff;position:relative;overflow:hidden}
+.badge{display:inline-block;font-size:12px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+.hero h1{font-size:27px;font-weight:800;line-height:1.35;margin:14px 0 8px;text-align:center}
+.hero p{font-size:13.5px;line-height:1.8;text-align:center;opacity:.92}
+.sbox{background:#0c1a15;border-radius:22px;padding:14px;margin-top:18px;display:grid;gap:10px}
+.sbox input,.sbox select{width:100%;font:inherit;font-size:14px;color:var(--tx);background:#162a22;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+.sbox input::placeholder{color:var(--mu)}
+.sbox button{font:inherit;font-weight:800;font-size:15px;color:#0b1411;background:var(--g);border:none;border-radius:14px;padding:13px;cursor:pointer}
+
+/* أقسام */
+section{padding:0 16px}
+.sh{display:flex;justify-content:space-between;align-items:end;margin:26px 2px 12px}
+.sh h2{font-size:19px;font-weight:800}
+.sh p{font-size:12.5px;color:var(--mu);margin-top:3px}
+.sh a{font-size:13px;color:var(--g);font-weight:700;cursor:pointer;text-decoration:none}
+
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;display:grid;justify-items:center;gap:8px}
+.cat .ic{width:52px;height:52px;border-radius:16px;background:#172e25;display:grid;place-items:center;font-size:22px}
+.cat.on{border-color:var(--g)}
+
+.wil{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wchip{font:inherit;font-size:12.5px;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.wchip.on{background:var(--g);color:#0b1411;border-color:var(--g)}
+
+.cta{margin:26px 16px 0;background:linear-gradient(160deg,#1a3a2e,#0f231c);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:10px}
+.cta h3{font-size:19px;font-weight:800}
+.cta p{font-size:13px;color:var(--mu);line-height:1.8}
+.btn{width:100%;font:inherit;font-weight:800;font-size:15px;color:#0b1411;background:var(--g);border:none;border-radius:16px;padding:14px;cursor:pointer;margin-top:6px}
+.btn.alt{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+
+/* بطاقات */
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px;cursor:pointer;position:relative}
+.lcard.feat{border-color:var(--gold)}
+.lcard h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lcard .sub{font-size:12.5px;color:var(--mu);margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{font-size:12px;background:#172e25;padding:5px 10px;border-radius:10px;color:#cfe3d9}
+.chip.pay{background:#1d4a3a;color:#b9f0d4;font-weight:800}
+.vb{font-size:10.5px;color:#8ff0bd;background:#15382b;padding:2px 8px;border-radius:999px;font-weight:700}
+.fb{position:absolute;top:-9px;inset-inline-start:14px;background:var(--gold);color:#0b1411;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+
+/* الحقول والنماذج */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:14px 16px 0}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#cfe3d9}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:15px;color:var(--tx);background:#0c1a15;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g)}
+.field textarea{min-height:110px;resize:vertical;line-height:1.7}
+.field input::placeholder,.field textarea::placeholder{color:#5f776b}
+.ltr{direction:ltr;text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0c1a15;padding:5px;border-radius:16px;border:1px solid var(--line)}
+.tabs button{font:inherit;font-size:14px;font-weight:700;color:var(--mu);background:none;border:none;padding:10px;border-radius:12px;cursor:pointer}
+.tabs button.on{background:var(--g);color:#0b1411}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.role{font:inherit;font-size:12.5px;font-weight:700;color:var(--tx);background:#0c1a15;border:1px solid var(--line);border-radius:16px;padding:12px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px}
+.role .e{font-size:20px}
+.role.on{border-color:var(--g);background:#15382b;color:#b9f0d4}
+.err{display:none;color:#ffb4ae;background:#3a1716;border:1px solid #6b2a28;padding:10px 12px;border-radius:12px;font-size:13px;margin-top:12px;line-height:1.7}
+.err.show{display:block}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer}
+.pill.on{background:var(--g);color:#0b1411;border-color:var(--g)}
+.empty{text-align:center;color:var(--mu);padding:36px 16px;font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:22px;margin:0 2px}
+.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}
+
+/* تفاصيل */
+.dhead{padding:14px 16px 0;display:flex;align-items:center;gap:10px}
+.dbox{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.dbox h1{font-size:21px;font-weight:800;line-height:1.4}
+.dbox .desc{font-size:14px;line-height:1.9;color:#cfe3d9;margin-top:14px;white-space:pre-wrap}
+.dbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0c1a15;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1.4fr;gap:10px;z-index:25}
+.dbar button{font:inherit;font-weight:800;font-size:14.5px;border-radius:16px;padding:14px;border:none;cursor:pointer}
+
+/* الرسائل */
+.conv{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px;margin:0 16px 10px;cursor:pointer}
+.conv .cav{width:46px;height:46px;border-radius:16px;background:#172e25;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.conv .nm{font-weight:800;font-size:14.5px}
+.conv .jb{font-size:12px;color:var(--g);font-weight:700;margin-top:2px}
+.conv .lt{font-size:12.5px;color:var(--mu);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice{margin:12px 16px 0;background:#2b2412;border:1px solid #5a4a1d;color:#f1d99a;font-size:12.5px;line-height:1.8;padding:11px 13px;border-radius:16px}
+.chead{background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;gap:10px;align-items:center}
+.chead b{display:block;font-size:14.5px}.chead small{font-size:12px;color:var(--mu)}
+.jobbar{background:#15382b;color:#b9f0d4;font-size:12.5px;padding:9px 14px;font-weight:700}
+.msgs{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:50vh}
+.bub{max-width:78%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.7;background:var(--card2);border:1px solid var(--line);align-self:flex-start;word-wrap:break-word}
+.bub.me{background:var(--g);color:#0b1411;border-color:var(--g);align-self:flex-end}
+.bub .mt{font-size:10.5px;opacity:.7;margin-top:4px}
+.sysb{align-self:center;font-size:12px;color:#f1d99a;background:#2b2412;border:1px solid #5a4a1d;padding:8px 12px;border-radius:12px;text-align:center;line-height:1.6}
+.composer{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0c1a15;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:flex-end;z-index:20}
+.composer textarea{flex:1;font:inherit;font-size:14px;color:var(--tx);background:#162a22;border:1px solid var(--line);border-radius:18px;padding:10px 14px;resize:none;max-height:100px;outline:none}
+.composer button{width:44px;height:44px;border-radius:50%;border:none;background:var(--g);color:#0b1411;font-size:17px;cursor:pointer}
+
+/* الشريط السفلي */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0c1a15;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:30}
+.nav button{background:none;border:none;font:inherit;font-size:11px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.nav .ni{font-size:19px;line-height:1}
+.nav button.on{color:var(--g);font-weight:800}
+.nav .dot{position:absolute;margin-top:-18px;margin-inline-start:20px;background:var(--gold);color:#0b1411;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:none;place-items:center;padding:0 5px}
+.nav .dot.show{display:grid}
+
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--g);color:#0b1411;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:92%;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err);color:#fff}
 </style>
 </head>
 <body>
 <div class="app">
-
-  <!-- AUTH -->
-  <div class="screen show" id="s-auth">
-    <header class="hdr"><div class="logo">نهار <span>خدمة</span></div>
-      <h1 id="authTitle">مرحباً بك</h1><p>سجّل دخولك بالبريد الإلكتروني</p></header>
-    <div class="wrap" style="margin-top:-36px">
-      <div class="card">
-        <div class="seg" style="padding:0">
-          <button id="tLogin" class="on" onclick="authTab('login')">تسجيل الدخول</button>
-          <button id="tSignup" onclick="authTab('signup')">إنشاء حساب</button>
-        </div>
-        <div id="signupOnly" style="display:none">
-          <div class="roles">
-            <button class="rbtn on" data-r="seeker" onclick="setRole('seeker')"><span class="e">🎯</span><b>طالب عمل</b></button>
-            <button class="rbtn" data-r="employer" onclick="setRole('employer')"><span class="e">🏢</span><b>صاحب عمل</b></button>
-          </div>
-          <div class="field"><label>الاسم الكامل</label><input id="fName" placeholder="مثال: يوسف بن علي"></div>
-          <div class="field"><label>اسم المؤسسة (اختياري)</label><input id="fOrg" placeholder="مثال: مطعم الأصالة"></div>
-          <div class="field"><label>رقم الهاتف</label><input id="fPhone" inputmode="tel" placeholder="05 XX XX XX XX"></div>
-          <div class="field"><label>الولاية</label>
-            <select id="fWilaya"><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option></select></div>
-        </div>
-        <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" inputmode="email" placeholder="name@example.com"></div>
-        <div class="field"><label>كلمة المرور</label><input id="fPass" type="password" placeholder="6 أحرف على الأقل"></div>
-        <div class="err" id="authErr"></div>
-        <button class="btn" id="authBtn" onclick="doAuth()">دخول</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- HOME -->
-  <div class="screen" id="s-home">
-    <header class="hdr sm"><div class="logo">نهار <span>خدمة</span></div><p>لقّي خدمتك، وانشر خدمتك</p></header>
-    <div class="seg" style="margin-top:12px">
-      <button id="mJob" class="on" onclick="setKind('job')">عروض العمل</button>
-      <button id="mSvc" onclick="setKind('service')">الخدمات</button>
-    </div>
-    <div class="wrap" style="margin-top:12px">
-      <div class="row">
-        <select id="fltWilaya" onchange="loadListings()" style="flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--border);background:#fff">
-          <option value="">كل الولايات</option><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option>
-        </select>
-      </div>
-      <div id="list" style="margin-top:12px"></div>
-    </div>
-  </div>
-
-  <!-- DETAIL -->
-  <div class="screen" id="s-detail">
-    <header class="hdr sm"><button class="back" onclick="go('home')">→</button>
-      <h1 id="dTitle" style="font-size:18px"></h1><p id="dOrg"></p></header>
-    <div class="wrap" style="margin-top:12px">
-      <div class="card">
-        <div class="meta" id="dMeta"></div>
-        <p id="dDesc" style="font-size:14px;line-height:1.9;color:#3f4f48;margin-top:12px;white-space:pre-wrap"></p>
-        <div id="dAction"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MESSAGES LIST -->
-  <div class="screen" id="s-messages">
-    <header class="hdr sm"><h1 style="margin-top:0">الرسائل</h1><p id="msgRole"></p></header>
-    <div class="notice"><b>قواعد التواصل:</b> المحادثة متاحة فقط بين طالب العمل وصاحب العمل حول عرض وظيفة. لا تُشارك أرقام الهاتف أو الحسابات الخارجية.</div>
-    <div style="padding-top:12px" id="convList"></div>
-  </div>
-
-  <!-- CHAT -->
-  <div class="screen" id="s-chat">
-    <div class="chatHead"><button class="back" onclick="go('messages')">→</button>
-      <div style="flex:1"><b id="cName"></b><small id="cSub"></small></div></div>
-    <div class="jobbar" id="cJob"></div>
-    <div class="msgs" id="msgs"></div>
-    <div style="height:120px"></div>
-    <div class="composer"><textarea id="input" rows="1" placeholder="اكتب رسالتك..."></textarea><button onclick="sendMsg()">➤</button></div>
-  </div>
-
-  <!-- POST JOB -->
-  <div class="screen" id="s-post">
-    <header class="hdr sm"><h1 style="margin-top:0">نشر عرض عمل</h1><p>يظهر لطالبي العمل في ولايتك</p></header>
-    <div class="wrap" style="margin-top:12px">
-      <div class="card">
-        <div class="field" style="margin-top:0"><label>نوع الإعلان</label>
-          <div class="seg" style="padding:0"><button id="pKindJob" class="on" onclick="setPostKind('job')">وظيفة</button><button id="pKindSvc" onclick="setPostKind('service')">خدمة</button></div></div>
-        <div class="field"><label>المسمى</label><input id="pTitle" placeholder="مثال: طاهٍ مساعد"></div>
-        <div class="field"><label>المجال</label>
-          <select id="pCat"><option value="it">الإعلام الآلي</option><option value="rest">المطاعم</option><option value="build">البناء</option><option value="health">الصحة</option><option value="craft">الحرف</option><option value="home">المنزل</option><option value="trans">النقل</option><option value="other">أخرى</option></select></div>
-        <div class="field"><label>الولاية</label>
-          <select id="pWilaya"><option>الجزائر</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>البليدة</option><option>سطيف</option></select></div>
-        <div class="field"><label>المؤسسة</label><input id="pOrg" placeholder="اسم المؤسسة"></div>
-        <div class="field"><label>الراتب أو السعر</label><input id="pPay" placeholder="مثال: 35,000 د.ج أو حسب الاتفاق"></div>
-        <div class="field"><label>الوصف</label><textarea id="pDesc" placeholder="المهام والمتطلبات وساعات الدوام (40 حرفاً على الأقل)"></textarea></div>
-        <div class="err" id="postErr"></div>
-        <button class="btn" onclick="publishListing()">نشر العرض</button>
-        <p class="hint" style="margin-top:10px">التواصل مع المرشحين يتم داخل المنصة فقط. لا تضع أرقام الهاتف أو الروابط في الوصف.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- PROFILE -->
-  <div class="screen" id="s-profile">
-    <header class="hdr sm"><h1 style="margin-top:0">حسابي</h1></header>
-    <div class="wrap" style="margin-top:12px">
-      <div class="card">
-        <h3 id="pName"></h3>
-        <p class="sub" id="pInfo"></p>
-        <span class="pill" id="pRole"></span>
-      </div>
-      <button class="btn alt" onclick="logout()">تسجيل الخروج</button>
-    </div>
-  </div>
-
-  <nav class="nav" id="nav"></nav>
-</div>
-
-<div class="toast" id="toast"></div>
-<script>
-/* ===== Supabase setup ===== */
-const SUPABASE_URL = 'https://cyeopoxicaamupbgqesz.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_m6eoW2WCS0sy1xRzEX36rA_nhVsbrRK';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const CAT = { it:'الإعلام الآلي', rest:'المطاعم', build:'البناء', health:'الصحة', craft:'الحرف', home:'المنزل', trans:'النقل', other:'أخرى' };
-const ICON = { it:'💻', rest:'🍽️', build:'🏗️', health:'🩺', craft:'🧵', home:'🔧', trans:'🚚', other:'📌' };
-
-let me = null;
-let authMode = 'login', signupRole = 'seeker';
-let kind = 'job', postKind = 'job';
-let current = null;
-let thread = null;
-let pollTimer = null;
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function toast(msg, isErr) {
-  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
-  clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2600);
-}
-
-/* ===== Navigation ===== */
-function go(name) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
-  $('s-' + name).classList.add('show');
-  window.scrollTo(0, 0);
-  renderNav(name);
-  if (name === 'home') loadListings();
-  if (name === 'messages') loadThreads();
-  if (name === 'profile') renderProfile();
-  if (name === 'post' && me?.role !== 'employer') { toast('النشر لأصحاب العمل فقط', true); return go('home'); }
-  if (name !== 'chat' && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-}
-
-function renderNav(active) {
-  const nav = $('nav');
-  if (!me) { nav.style.display = 'none'; return; }
-  nav.style.display = 'grid';
-  const items = [
-    { id:'home', e:'🏠', l:'الرئيسية' },
-    me.role === 'employer' ? { id:'post', e:'➕', l:'نشر عرض' } : { id:'home', e:'🔍', l:'البحث' },
-    { id:'messages', e:'💬', l:'الرسائل' },
-    { id:'profile', e:'👤', l:'حسابي' }
-  ];
-  nav.innerHTML = items.map(it => `<button class="${it.id === active ? 'on' : ''}" onclick="go('${it.id}')">
-    <span class="ni">${it.e}</span>${it.l}${it.id === 'messages' ? '<span class="dot" id="unreadDot"></span>' : ''}</button>`).join('');
-  refreshUnread();
-}
-
-/* ===== Auth ===== */
-function authTab(t) {
-  authMode = t;
-  $('tLogin').classList.toggle('on', t === 'login');
-  $('tSignup').classList.toggle('on', t === 'signup');
-  $('signupOnly').style.display = t === 'signup' ? 'block' : 'none';
-  $('authBtn').textContent = t === 'login' ? 'دخول' : 'إنشاء الحساب';
-  $('authTitle').textContent = t === 'login' ? 'مرحباً بك' : 'أنشئ حسابك';
-  $('authErr').classList.remove('show');
-}
-function setRole(r) {
-  signupRole = r;
-  document.querySelectorAll('.rbtn').forEach(b => b.classList.toggle('on', b.dataset.r === r));
-}
-function showErr(msg) { $('authErr').textContent = msg; $('authErr').classList.add('show'); }
-
-async function doAuth() {
-  const email = $('fEmail').value.trim();
-  const pass = $('fPass').value;
-  if (!email.includes('@')) return showErr('أدخل بريداً إلكترونياً صحيحاً');
-  if (pass.length < 6) return showErr('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
-  $('authBtn').disabled = true;
-  try {
-    if (authMode === 'login') {
-      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-      if (error) throw error;
-    } else {
-      const name = $('fName').value.trim();
-      const phone = $('fPhone').value.replace(/\s/g, '');
-      const org = $('fOrg').value.trim();
-      const wilaya = $('fWilaya').value;
-      if (name.length < 3) throw new Error('أدخل الاسم الكامل');
-      if (!/^[567]\d{8}$/.test(phone)) throw new Error('أدخل رقم هاتف جزائرياً صحيحاً');
-      if (signupRole === 'employer' && !org) throw new Error('أدخل اسم المؤسسة');
-      const { data, error } = await sb.auth.signUp({ email, password: pass });
-      if (error) throw error;
-      if (!data.session) throw new Error('يجب تأكيد البريد أولاً، أوقف خيار Confirm email في Supabase للتجربة');
-      const { error: pErr } = await sb.from('profiles').insert({
-        id: data.user.id, role: signupRole, full_name: name, org_name: org || null, phone, wilaya
-      });
-      if (pErr) throw pErr;
-    }
-    await loadMe();
-    toast('أهلاً ' + me.full_name);
-    go('home');
-  } catch (e) {
-    showErr(translate(e.message));
-  } finally {
-    $('authBtn').disabled = false;
-  }
-}
-
-function translate(m) {
-  if (/Invalid login/i.test(m)) return 'البريد أو كلمة المرور غير صحيحة';
-  if (/already registered/i.test(m)) return 'هذا البريد مسجل مسبقاً، سجّل الدخول';
-  if (/duplicate key.*phone/i.test(m)) return 'رقم الهاتف مسجل مسبقاً';
-  if (/rate limit/i.test(m)) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة';
-  return m;
-}
-
-async function loadMe() {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) { me = null; return; }
-  const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  me = data ? { ...data, email: user.email } : null;
-}
-
-async function logout() {
-  await sb.auth.signOut();
-  me = null;
-  toast('تم تسجيل الخروج');
-  go('auth');
-}
-
-function renderProfile() {
-  if (!me) return;
-  $('pName').textContent = me.full_name;
-  $('pInfo').textContent = [me.org_name, me.wilaya, me.email].filter(Boolean).join(' · ');
-  $('pRole').textContent = me.role === 'employer' ? 'صاحب عمل' : me.role === 'crafts' ? 'حرفي' : 'طالب عمل';
-}
-
-/* ===== Listings ===== */
-function setKind(k) {
-  kind = k;
-  $('mJob').classList.toggle('on', k === 'job');
-  $('mSvc').classList.toggle('on', k === 'service');
-  loadListings();
-}
-
-async function loadListings() {
-  const w = $('fltWilaya').value;
-  let q = sb.from('listings').select('*, profiles!listings_owner_id_fkey(full_name, org_name)')
-    .eq('is_active', true).eq('kind', kind).order('is_featured', { ascending: false }).order('created_at', { ascending: false });
-  if (w) q = q.eq('wilaya', w);
-  const { data, error } = await q;
-  if (error) { $('list').innerHTML = `<div class="empty">تعذّر تحميل العروض: ${esc(error.message)}</div>`; return; }
-  $('list').innerHTML = data.length ? data.map(l => `
-    <div class="card ${l.is_featured ? 'feat' : ''}" onclick="openListing(${l.id})" style="cursor:pointer">
-      <h3>${ICON[l.category] || '📌'} ${esc(l.title)}</h3>
-      <div class="sub">${esc(l.org_name || l.profiles?.org_name || '')} · ${esc(l.wilaya)}</div>
-      <div class="meta"><span>🗂 ${esc(l.contract || '')}</span><span class="pay">${esc(l.pay_text || 'حسب الاتفاق')}</span></div>
-    </div>`).join('') : '<div class="empty">لا توجد عروض حالياً في هذا القسم.</div>';
-}
-
-async function openListing(id) {
-  const { data: l } = await sb.from('listings').select('*, profiles!listings_owner_id_fkey(full_name, org_name)').eq('id', id).single();
-  current = l;
-  await sb.from('listings').update({ views: (l.views || 0) + 1 }).eq('id', id);
-  $('dTitle').textContent = l.title;
-  $('dOrg').textContent = l.org_name || l.profiles?.org_name || '';
-  $('dMeta').innerHTML = `<span>📍 ${esc(l.wilaya)}</span><span>🗂 ${esc(l.contract || '')}</span><span class="pay">${esc(l.pay_text || 'حسب الاتفاق')}</span>`;
-  $('dDesc').textContent = l.description;
-  let action = '';
-  if (me && me.role === 'seeker' && l.kind === 'job') {
-    action = `<button class="btn" onclick="applyAndMessage()">تقدّم الآن وراسل صاحب العمل</button>`;
-  } else if (!me) {
-    action = `<button class="btn" onclick="go('auth')">سجّل الدخول للتقديم</button>`;
-  } else if (l.kind === 'service') {
-    action = `<p class="hint" style="margin-top:10px">التواصل حول الخدمات غير متاح بعد داخل المنصة.</p>`;
-  }
-  $('dAction').innerHTML = action;
-  go('detail');
-}
-
-async function publishListing() {
-  const title = $('pTitle').value.trim();
-  const desc = $('pDesc').value.trim();
-  if (title.length < 3) return showPostErr('أدخل مسمى واضحاً');
-  if (desc.length < 40) return showPostErr('الوصف يجب أن يكون 40 حرفاً على الأقل');
-  const { error } = await sb.from('listings').insert({
-    owner_id: me.id, kind: postKind, title,
-    category: $('pCat').value, wilaya: $('pWilaya').value,
-    org_name: $('pOrg').value.trim() || null,
-    contract: 'دوام كامل', pay_text: $('pPay').value.trim() || 'حسب الاتفاق',
-    description: desc
-  });
-  if (error) return showPostErr(translate(error.message));
-  toast('تم نشر العرض بنجاح');
-  ['pTitle','pOrg','pPay','pDesc'].forEach(id => $(id).value = '');
-  go('home');
-}
-function showPostErr(m) { $('postErr').textContent = m; $('postErr').classList.add('show'); }
-function setPostKind(k) {
-  postKind = k;
-  $('pKindJob').classList.toggle('on', k === 'job');
-  $('pKindSvc').classList.toggle('on', k === 'service');
-}
-
-/* ===== Conversations (jobs only: seeker <-> employer) ===== */
-async function applyAndMessage() {
-  if (!me) return go('auth');
-  await sb.from('applications').insert({ listing_id: current.id, seeker_id: me.id }).then(() => {}, () => {});
-  let { data: conv } = await sb.from('conversations').select('*')
-    .eq('listing_id', current.id).eq('seeker_id', me.id).maybeSingle();
-  if (!conv) {
-    const { data, error } = await sb.from('conversations').insert({
-      listing_id: current.id, seeker_id: me.id, employer_id: current.owner_id
-    }).select().single();
-    if (error) return toast(translate(error.message), true);
-    conv = data;
-    await sb.from('messages').insert({ conversation_id: conv.id, sender_id: me.id, body: 'تقدّمت للوظيفة وأرفقت سيرتي الذاتية.' });
-  }
-  openChat(conv, current);
-}
-
-async function loadThreads() {
-  if (!me) return;
-  $('msgRole').textContent = me.role === 'employer' ? 'محادثات المرشحين لوظائفك' : 'محادثاتك مع أصحاب العمل';
-  const col = me.role === 'employer' ? 'employer_id' : 'seeker_id';
-  const { data, error } = await sb.from('conversations')
-    .select('*, listings(title), seeker:profiles!conversations_seeker_id_fkey(full_name), employer:profiles!conversations_employer_id_fkey(full_name, org_name)')
-    .eq(col, me.id).order('created_at', { ascending: false });
-  if (error) { $('convList').innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
-  if (!data.length) { $('convList').innerHTML = '<div class="empty" style="margin:0 16px">لا توجد محادثات بعد.</div>'; return; }
-  $('convList').innerHTML = data.map(c => {
-    const other = me.role === 'employer' ? c.seeker?.full_name : (c.employer?.org_name || c.employer?.full_name);
-    return `<div class="conv" onclick="openChatById(${c.id})">
-      <div class="av">${me.role === 'employer' ? '👤' : '🏢'}</div>
-      <div style="flex:1;min-width:0"><div class="nm">${esc(other)}</div>
-      <div class="jb">${esc(c.listings?.title || '')}</div></div></div>`;
-  }).join('');
-  refreshUnread();
-}
-
-async function openChatById(id) {
-  const { data: c } = await sb.from('conversations').select('*, listings(*)').eq('id', id).single();
-  openChat(c, c.listings);
-}
-
-async function openChat(conv, listing) {
-  thread = conv;
-  $('cName').textContent = me.role === 'employer' ? 'مرشح' : (listing?.org_name || 'صاحب العمل');
-  $('cSub').textContent = me.role === 'employer' ? 'طالب عمل' : 'صاحب عمل';
-  $('cJob').textContent = (listing?.title || '') + ' · ' + (listing?.wilaya || '');
-  go('chat');
-  await renderMsgs();
-  await sb.from('messages').update({ is_read: true }).eq('conversation_id', conv.id).neq('sender_id', me.id).eq('is_read', false);
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(renderMsgs, 4000);
-}
-
-async function renderMsgs() {
-  if (!thread) return;
-  const { data, error } = await sb.from('messages').select('*').eq('conversation_id', thread.id).order('created_at');
-  if (error) return toast(translate(error.message), true);
-  $('msgs').innerHTML = '<div class="sysb">المحادثة داخل المنصة فقط، لا تُشارك أرقام الهاتف.</div>' + data.map(m =>
-    `<div class="bub ${m.sender_id === me.id ? 'me' : ''}">${esc(m.body)}<div class="mt">${new Date(m.created_at).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'})}</div></div>`
-  ).join('');
-  window.scrollTo(0, document.body.scrollHeight);
-}
-
-async function sendMsg() {
-  const body = $('input').value.trim();
-  if (!body || !thread) return;
-  const { error } = await sb.from('messages').insert({ conversation_id: thread.id, sender_id: me.id, body });
-  if (error) {
-    toast(/معلومات التواصل/.test(error.message) ? 'لا يُسمح بمشاركة أرقام الهاتف أو الروابط داخل المحادثة' : translate(error.message), true);
-    return;
-  }
-  $('input').value = '';
-  renderMsgs();
-}
-
-async function refreshUnread() {
-  if (!me) return;
-  const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('is_read', false).neq('sender_id', me.id);
-  const dot = $('unreadDot');
-  if (dot) { dot.textContent = count || ''; dot.classList.toggle('show', !!count); }
-}
-
-/* ===== Init ===== */
-(async function init() {
-  await loadMe();
-  go(me ? 'home' : 'auth');
-  if (me) loadListings();
-})();
-</script>
-</body>
-</html>

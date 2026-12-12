@@ -136,3 +136,164 @@ section{padding:0 16px}
 </head>
 <body>
 <div class="app">
+  <!-- ====== الرئيسية ====== -->
+<div class="screen show" id="s-home">
+  <div class="top">
+    <button class="ibtn" onclick="toast('الإشعارات قريباً')">🔔</button>
+    <div class="brand"><b>نهار خدمة</b><small>NHAR KHADMA</small></div>
+    <div class="mark">ن</div>
+  </div>
+
+  <div class="hero">
+    <span class="badge">منصة جزائرية للعمل والخدمات</span>
+    <h1>لقّي خدمتك.<br>وانشر خدمتك.</h1>
+    <p>عروض عمل، حرفيون ومقدمو خدمات في 58 ولاية. ابحث بالولاية والبلدية دون الحاجة إلى تحديد موقعك.</p>
+    <div class="sbox">
+      <input id="hq" placeholder="ابحث عن وظيفة أو خدمة...">
+      <select id="hw"></select>
+      <button onclick="homeSearch()">ابحث</button>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><div><h2>التصنيفات</h2><p>اختر المجال الذي يناسبك</p></div></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>تصفح حسب الولاية</h2><p>كل الولايات الجزائرية الـ58</p></div></div>
+    <div class="wil" id="wilChips"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>أحدث عروض العمل</h2></div><a onclick="go('jobs')">عرض الكل ←</a></div>
+    <div id="homeJobs"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>أحدث الخدمات</h2><p>حرفيون ومقدمو خدمات في ولايتك</p></div><a onclick="go('services')">عرض الكل ←</a></div>
+    <div id="homeSvcs"></div>
+  </section>
+
+  <div class="cta">
+    <h3>هل تبحث عن موظفين؟</h3>
+    <p>انشر عرض عملك وتواصل مع المرشحين المناسبين في ولايتك.</p>
+    <button class="btn" onclick="goPost()">انشر عرض عمل</button>
+  </div>
+</div>
+
+<!-- ====== الوظائف ====== -->
+<div class="screen" id="s-jobs">
+  <div class="dhead"><button class="ibtn" onclick="go('home')">→</button><h2 style="font-size:19px;font-weight:800">عروض العمل</h2></div>
+  <section style="margin-top:14px">
+    <div class="sbox" style="margin:0;background:var(--card);border:1px solid var(--line)">
+      <input id="jq" placeholder="عنوان الوظيفة أو اسم المؤسسة">
+      <select id="jw"></select>
+      <button onclick="loadKind('job','jq','jw','jobList')">بحث</button>
+    </div>
+  </section>
+  <div id="jobList" style="padding:12px 16px 0"></div>
+</div>
+
+<!-- ====== الخدمات ====== -->
+<div class="screen" id="s-services">
+  <div class="dhead"><button class="ibtn" onclick="go('home')">→</button><h2 style="font-size:19px;font-weight:800">الخدمات</h2></div>
+  <section style="margin-top:14px">
+    <div class="sbox" style="margin:0;background:var(--card);border:1px solid var(--line)">
+      <input id="sq" placeholder="ابحث عن خدمة: كهرباء، خياطة، نقل...">
+      <select id="sw"></select>
+      <button onclick="loadKind('service','sq','sw','svcList')">بحث</button>
+    </div>
+  </section>
+  <div id="svcList" style="padding:12px 16px 0"></div>
+</div>
+
+<!-- ====== تفاصيل ====== -->
+<div class="screen" id="s-detail">
+  <div class="dhead"><button class="ibtn" onclick="back()">→</button></div>
+  <div class="dbox">
+    <h1 id="dTitle"></h1>
+    <div class="chips" id="dMeta"></div>
+    <div class="desc" id="dDesc"></div>
+  </div>
+  <div style="height:110px"></div>
+  <div class="dbar" id="dBar"></div>
+</div>
+
+<!-- ====== الرسائل ====== -->
+<div class="screen" id="s-messages">
+  <div class="top"><div class="brand" style="text-align:right"><b>الرسائل</b><small id="msgRole"></small></div></div>
+  <div class="notice"><b>قواعد التواصل:</b> المحادثة متاحة فقط بين طالب العمل وصاحب العمل حول عرض وظيفة. لا تُشارك أرقام الهاتف أو الحسابات الخارجية.</div>
+  <div style="padding-top:12px" id="convList"></div>
+</div>
+
+<!-- ====== المحادثة ====== -->
+<div class="screen" id="s-chat">
+  <div class="chead"><button class="ibtn" onclick="go('messages')">→</button><div><b id="cName"></b><small id="cSub"></small></div></div>
+  <div class="jobbar" id="cJob"></div>
+  <div class="msgs" id="msgs"></div>
+  <div style="height:120px"></div>
+  <div class="composer"><textarea id="input" rows="1" placeholder="اكتب رسالتك..."></textarea><button onclick="sendMsg()">➤</button></div>
+</div>
+
+<!-- ====== تسجيل الدخول والتسجيل ====== -->
+<div class="screen" id="s-auth">
+  <div class="top"><div class="mark">ن</div><div class="brand"><b>نهار خدمة</b><small>NHAR KHADMA</small></div></div>
+  <div class="panel">
+    <div class="tabs">
+      <button id="tLogin" class="on" onclick="authTab('login')">تسجيل الدخول</button>
+      <button id="tSignup" onclick="authTab('signup')">إنشاء حساب</button>
+    </div>
+    <div id="signupOnly" style="display:none">
+      <div class="roles">
+        <button class="role on" data-r="seeker" onclick="setRole('seeker')"><span class="e">🎯</span>باحث عن عمل</button>
+        <button class="role" data-r="employer" onclick="setRole('employer')"><span class="e">🏢</span>صاحب مؤسسة</button>
+        <button class="role" data-r="crafts" onclick="setRole('crafts')"><span class="e">🛠️</span>مقدم خدمات</button>
+      </div>
+      <div class="field"><label>الاسم الكامل</label><input id="fName" placeholder="مثال: يوسف بن علي"></div>
+      <div class="field"><label>اسم المؤسسة (اختياري)</label><input id="fOrg" placeholder="مثال: مطعم الأصالة"></div>
+      <div class="field"><label>رقم الهاتف</label><input id="fPhone" class="ltr" inputmode="tel" placeholder="05 XX XX XX XX"></div>
+      <div class="field"><label>الولاية</label><select id="fWilaya"></select></div>
+      <div class="field"><label>البلدية (اختياري)</label><input id="fCommune" placeholder="مثال: بئر مراد رايس"></div>
+    </div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" class="ltr" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور</label><input id="fPass" class="ltr" type="password" placeholder="6 أحرف على الأقل"></div>
+    <div class="err" id="authErr"></div>
+    <button class="btn" id="authBtn" onclick="doAuth()">دخول</button>
+  </div>
+</div>
+
+<!-- ====== نشر عرض ====== -->
+<div class="screen" id="s-post">
+  <div class="top"><div class="brand"><b>نشر عرض</b><small>يظهر لطالبي العمل في ولايتك</small></div></div>
+  <div class="panel">
+    <div class="tabs">
+      <button id="pkJob" class="on" onclick="setPostKind('job')">وظيفة</button>
+      <button id="pkSvc" onclick="setPostKind('service')">خدمة</button>
+    </div>
+    <div class="field"><label>المسمى</label><input id="pTitle" placeholder="مثال: طاهٍ مساعد"></div>
+    <div class="field"><label>المجال</label><select id="pCat"></select></div>
+    <div class="field"><label>الولاية</label><select id="pWilaya"></select></div>
+    <div class="field"><label>المؤسسة</label><input id="pOrg" placeholder="اسم المؤسسة"></div>
+    <div class="field"><label>الراتب أو السعر</label><input id="pPay" placeholder="مثال: 35,000 د.ج أو حسب الاتفاق"></div>
+    <div class="field"><label>الوصف</label><textarea id="pDesc" placeholder="المهام والمتطلبات وساعات الدوام (40 حرفاً على الأقل)"></textarea></div>
+    <div class="err" id="postErr"></div>
+    <button class="btn" onclick="publishListing()">نشر العرض</button>
+  </div>
+</div>
+
+<!-- ====== حسابي ====== -->
+<div class="screen" id="s-profile">
+  <div class="top"><div class="brand"><b>حسابي</b></div></div>
+  <div class="panel">
+    <div class="av" style="width:64px;height:64px;font-size:26px;border-radius:20px;margin-bottom:12px" id="pAv">؟</div>
+    <h3 id="pName" style="font-size:18px;font-weight:800"></h3>
+    <p class="sub" id="pInfo" style="font-size:12.5px;color:var(--mu);margin-top:6px;line-height:1.7"></p>
+    <span id="pRole" style="display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;background:#15382b;color:#b9f0d4;padding:4px 11px;border-radius:999px"></span>
+  </div>
+  <div style="padding:0 16px"><button class="btn alt" onclick="logout()">تسجيل الخروج</button></div>
+</div>
+
+<!-- الشريط السفلي -->
+<nav class="nav" id="nav"></nav>
+<div class="toast" id="toast"></div>

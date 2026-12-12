@@ -591,3 +591,91 @@ $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 </script>
 </body>
 </html>
+<div class="screen" id="s-seekpost" style="max-width:440px;margin:0 auto">
+  <div class="top"><button class="ibtn" onclick="back()">→</button><div class="brand"><b>طلب عمل</b><small>عرّف نفسك لأصحاب العمل في ولايتك</small></div></div>
+  <div class="panel">
+    <div class="field" style="margin-top:0"><label>المهنة</label><input id="sTitle" placeholder="مثال: طباخ"></div>
+    <div class="field"><label>المجال</label><select id="sCat"></select></div>
+    <div class="field"><label>العمر</label><input id="sAge" inputmode="numeric" placeholder="مثال: 28"></div>
+    <div class="field"><label>الولاية</label><select id="sWilaya"></select></div>
+    <div class="field"><label>المنطقة أو البلدية (اختياري)</label><input id="sCommune" placeholder="مثال: باب الزوار"></div>
+    <div class="field"><label>الراتب المتوقع (اختياري)</label><input id="sPay" placeholder="مثال: 35,000 د.ج"></div>
+    <div class="field"><label>نبذة عنك وخبرتك</label><textarea id="sDesc" placeholder="مثال: طباخ بخبرة 5 سنوات في المطبخ الجزائري والمشويات، أبحث عن عمل بدوام كامل في مطعم بالجزائر العاصمة."></textarea></div>
+    <div class="err" id="sErr"></div>
+    <button class="btn" onclick="publishSeeker()">نشر طلب العمل</button>
+  </div>
+</div>
+
+<script>
+function goPost(){
+  if(!me){toast('سجّل الدخول أولاً',true);return go('auth');}
+  if(me.role==='employer'){return go('post');}
+  if(me.role==='seeker'){
+    $('sCat').innerHTML=CATS.filter(c=>c.id!=='all').map(c=>`<option value="${c.id}">${c.l}</option>`).join('');
+    $('sWilaya').innerHTML=WIL.map(w=>`<option>${w}</option>`).join('');
+    if(me.wilaya)$('sWilaya').value=me.wilaya;
+    return go('seekpost');
+  }
+  toast('هذه الخدمة غير متاحة لهذا الحساب',true);
+}
+
+async function publishSeeker(){
+  const err=$('sErr'); err.classList.remove('show');
+  const fail=m=>{err.textContent=m;err.classList.add('show');};
+  const title=$('sTitle').value.trim(), age=$('sAge').value.trim(), desc=$('sDesc').value.trim();
+  if(title.length<2)return fail('أدخل المهنة');
+  if(!/^\d{2}$/.test(age)||+age<15||+age>70)return fail('أدخل عمراً صحيحاً بين 15 و70');
+  if(desc.length<40)return fail('اكتب نبذة لا تقل عن 40 حرفاً');
+  const {error}=await sb.from('listings').insert({
+    owner_id:me.id, kind:'seeker', title,
+    category:$('sCat').value, wilaya:$('sWilaya').value,
+    commune:$('sCommune').value.trim()||null,
+    org_name:me.full_name, contract:'طلب عمل',
+    pay_text:$('sPay').value.trim()||'حسب الاتفاق',
+    description:'العمر: '+age+' سنة\n'+desc
+  });
+  if(error)return fail(tr(error.message));
+  toast('تم نشر طلبك، سيراه أصحاب العمل في ولايتك');
+  ['sTitle','sAge','sCommune','sPay','sDesc'].forEach(i=>$(i).value='');
+  go('jobs');
+}
+
+async function loadKind(k,qId,wId,listId,catId){
+  const q=($(qId)?.value||'').trim(), w=$(wId)?.value||'';
+  const kinds=k==='job'?['job','seeker']:[k];
+  let query=sb.from('listings').select('*').eq('is_active',true).in('kind',kinds)
+    .order('is_featured',{ascending:false}).order('created_at',{ascending:false});
+  if(w)query=query.eq('wilaya',w);
+  if(catId&&catId!=='all')query=query.eq('category',catId);
+  const {data,error}=await query;
+  if(error){$(listId).innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  const rows=q?data.filter(l=>(l.title+' '+(l.org_name||'')+' '+l.description).includes(q)):data;
+  $(listId).innerHTML=rows.length?rows.map(card).join(''):`<div class="empty"><b>لا توجد نتائج مطابقة</b>جرّب تغيير الولاية أو التصنيف، أو ابحث بكلمة أخرى.</div>`;
+}
+
+function card(l){
+  const badge=l.kind==='seeker'?'<span class="vb" style="background:#3a2f12;color:#f1d99a">طلب عمل</span>':'';
+  return `<div class="lcard ${l.is_featured?'feat':''}" onclick="openListing(${l.id})">
+    ${l.is_featured?'<span class="fb">⭐ مميز</span>':''}
+    <h3>${CATICON[l.category]||'📌'} ${esc(l.title)} ${badge}</h3>
+    <div class="sub">${esc(l.org_name||'')} · ${esc(l.wilaya)}</div>
+    <div class="chips"><span class="chip">${esc(l.contract||'')}</span><span class="chip pay">${esc(l.pay_text||'حسب الاتفاق')}</span></div>
+  </div>`;
+}
+
+async function openListing(id){
+  const {data:l}=await sb.from('listings').select('*').eq('id',id).single();
+  curListing=l;
+  $('dTitle').textContent=l.title;
+  $('dMeta').innerHTML=`<span class="chip">📍 ${esc(l.wilaya)}</span><span class="chip">${esc(l.org_name||'')}</span><span class="chip pay">${esc(l.pay_text||'حسب الاتفاق')}</span>`;
+  $('dDesc').textContent=l.description;
+  let bar='';
+  if(l.kind==='seeker') bar=`<button class="btn alt" style="grid-column:1/-1" onclick="go('jobs')">رجوع إلى الوظائف</button>`;
+  else if(!me) bar=`<button class="btn" style="grid-column:1/-1" onclick="go('auth')">سجّل الدخول للتقديم</button>`;
+  else if(l.kind==='job'&&me.role==='seeker') bar=`<button class="btn alt" onclick="go('messages')">رسائلي</button><button class="btn" onclick="applyJob()">تقدّم الآن</button>`;
+  else if(l.kind==='job') bar=`<button class="btn alt" onclick="go('messages')">رسائلي</button><button class="btn" onclick="toast('هذه الصفحة لطالبي العمل')">عرض فقط</button>`;
+  else bar=`<button class="btn alt" onclick="toast('الخدمات تُدار بالاتصال حالياً')">اتصال</button><button class="btn" onclick="toast('طلب الخدمة قريباً')">اطلب الخدمة</button>`;
+  $('dBar').innerHTML=bar;
+  go('detail');
+}
+</script>

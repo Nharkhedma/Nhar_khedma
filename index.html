@@ -198,3 +198,293 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<script>
+/* ===== Supabase setup ===== */
+const SUPABASE_URL = 'https://cyeopoxicaamupbgqesz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_m6eoW2WCS0sy1xRzEX36rA_nhVsbrRK';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const CAT = { it:'الإعلام الآلي', rest:'المطاعم', build:'البناء', health:'الصحة', craft:'الحرف', home:'المنزل', trans:'النقل', other:'أخرى' };
+const ICON = { it:'💻', rest:'🍽️', build:'🏗️', health:'🩺', craft:'🧵', home:'🔧', trans:'🚚', other:'📌' };
+
+let me = null;
+let authMode = 'login', signupRole = 'seeker';
+let kind = 'job', postKind = 'job';
+let current = null;
+let thread = null;
+let pollTimer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, isErr) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ===== Navigation ===== */
+function go(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  $('s-' + name).classList.add('show');
+  window.scrollTo(0, 0);
+  renderNav(name);
+  if (name === 'home') loadListings();
+  if (name === 'messages') loadThreads();
+  if (name === 'profile') renderProfile();
+  if (name === 'post' && me?.role !== 'employer') { toast('النشر لأصحاب العمل فقط', true); return go('home'); }
+  if (name !== 'chat' && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function renderNav(active) {
+  const nav = $('nav');
+  if (!me) { nav.style.display = 'none'; return; }
+  nav.style.display = 'grid';
+  const items = [
+    { id:'home', e:'🏠', l:'الرئيسية' },
+    me.role === 'employer' ? { id:'post', e:'➕', l:'نشر عرض' } : { id:'home', e:'🔍', l:'البحث' },
+    { id:'messages', e:'💬', l:'الرسائل' },
+    { id:'profile', e:'👤', l:'حسابي' }
+  ];
+  nav.innerHTML = items.map(it => `<button class="${it.id === active ? 'on' : ''}" onclick="go('${it.id}')">
+    <span class="ni">${it.e}</span>${it.l}${it.id === 'messages' ? '<span class="dot" id="unreadDot"></span>' : ''}</button>`).join('');
+  refreshUnread();
+}
+
+/* ===== Auth ===== */
+function authTab(t) {
+  authMode = t;
+  $('tLogin').classList.toggle('on', t === 'login');
+  $('tSignup').classList.toggle('on', t === 'signup');
+  $('signupOnly').style.display = t === 'signup' ? 'block' : 'none';
+  $('authBtn').textContent = t === 'login' ? 'دخول' : 'إنشاء الحساب';
+  $('authTitle').textContent = t === 'login' ? 'مرحباً بك' : 'أنشئ حسابك';
+  $('authErr').classList.remove('show');
+}
+function setRole(r) {
+  signupRole = r;
+  document.querySelectorAll('.rbtn').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+}
+function showErr(msg) { $('authErr').textContent = msg; $('authErr').classList.add('show'); }
+
+async function doAuth() {
+  const email = $('fEmail').value.trim();
+  const pass = $('fPass').value;
+  if (!email.includes('@')) return showErr('أدخل بريداً إلكترونياً صحيحاً');
+  if (pass.length < 6) return showErr('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+  $('authBtn').disabled = true;
+  try {
+    if (authMode === 'login') {
+      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+    } else {
+      const name = $('fName').value.trim();
+      const phone = $('fPhone').value.replace(/\s/g, '');
+      const org = $('fOrg').value.trim();
+      const wilaya = $('fWilaya').value;
+      if (name.length < 3) throw new Error('أدخل الاسم الكامل');
+      if (!/^[567]\d{8}$/.test(phone)) throw new Error('أدخل رقم هاتف جزائرياً صحيحاً');
+      if (signupRole === 'employer' && !org) throw new Error('أدخل اسم المؤسسة');
+      const { data, error } = await sb.auth.signUp({ email, password: pass });
+      if (error) throw error;
+      if (!data.session) throw new Error('يجب تأكيد البريد أولاً، أوقف خيار Confirm email في Supabase للتجربة');
+      const { error: pErr } = await sb.from('profiles').insert({
+        id: data.user.id, role: signupRole, full_name: name, org_name: org || null, phone, wilaya
+      });
+      if (pErr) throw pErr;
+    }
+    await loadMe();
+    toast('أهلاً ' + me.full_name);
+    go('home');
+  } catch (e) {
+    showErr(translate(e.message));
+  } finally {
+    $('authBtn').disabled = false;
+  }
+}
+
+function translate(m) {
+  if (/Invalid login/i.test(m)) return 'البريد أو كلمة المرور غير صحيحة';
+  if (/already registered/i.test(m)) return 'هذا البريد مسجل مسبقاً، سجّل الدخول';
+  if (/duplicate key.*phone/i.test(m)) return 'رقم الهاتف مسجل مسبقاً';
+  if (/rate limit/i.test(m)) return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة';
+  return m;
+}
+
+async function loadMe() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { me = null; return; }
+  const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  me = data ? { ...data, email: user.email } : null;
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  me = null;
+  toast('تم تسجيل الخروج');
+  go('auth');
+}
+
+function renderProfile() {
+  if (!me) return;
+  $('pName').textContent = me.full_name;
+  $('pInfo').textContent = [me.org_name, me.wilaya, me.email].filter(Boolean).join(' · ');
+  $('pRole').textContent = me.role === 'employer' ? 'صاحب عمل' : me.role === 'crafts' ? 'حرفي' : 'طالب عمل';
+}
+
+/* ===== Listings ===== */
+function setKind(k) {
+  kind = k;
+  $('mJob').classList.toggle('on', k === 'job');
+  $('mSvc').classList.toggle('on', k === 'service');
+  loadListings();
+}
+
+async function loadListings() {
+  const w = $('fltWilaya').value;
+  let q = sb.from('listings').select('*, profiles!listings_owner_id_fkey(full_name, org_name)')
+    .eq('is_active', true).eq('kind', kind).order('is_featured', { ascending: false }).order('created_at', { ascending: false });
+  if (w) q = q.eq('wilaya', w);
+  const { data, error } = await q;
+  if (error) { $('list').innerHTML = `<div class="empty">تعذّر تحميل العروض: ${esc(error.message)}</div>`; return; }
+  $('list').innerHTML = data.length ? data.map(l => `
+    <div class="card ${l.is_featured ? 'feat' : ''}" onclick="openListing(${l.id})" style="cursor:pointer">
+      <h3>${ICON[l.category] || '📌'} ${esc(l.title)}</h3>
+      <div class="sub">${esc(l.org_name || l.profiles?.org_name || '')} · ${esc(l.wilaya)}</div>
+      <div class="meta"><span>🗂 ${esc(l.contract || '')}</span><span class="pay">${esc(l.pay_text || 'حسب الاتفاق')}</span></div>
+    </div>`).join('') : '<div class="empty">لا توجد عروض حالياً في هذا القسم.</div>';
+}
+
+async function openListing(id) {
+  const { data: l } = await sb.from('listings').select('*, profiles!listings_owner_id_fkey(full_name, org_name)').eq('id', id).single();
+  current = l;
+  await sb.from('listings').update({ views: (l.views || 0) + 1 }).eq('id', id);
+  $('dTitle').textContent = l.title;
+  $('dOrg').textContent = l.org_name || l.profiles?.org_name || '';
+  $('dMeta').innerHTML = `<span>📍 ${esc(l.wilaya)}</span><span>🗂 ${esc(l.contract || '')}</span><span class="pay">${esc(l.pay_text || 'حسب الاتفاق')}</span>`;
+  $('dDesc').textContent = l.description;
+  let action = '';
+  if (me && me.role === 'seeker' && l.kind === 'job') {
+    action = `<button class="btn" onclick="applyAndMessage()">تقدّم الآن وراسل صاحب العمل</button>`;
+  } else if (!me) {
+    action = `<button class="btn" onclick="go('auth')">سجّل الدخول للتقديم</button>`;
+  } else if (l.kind === 'service') {
+    action = `<p class="hint" style="margin-top:10px">التواصل حول الخدمات غير متاح بعد داخل المنصة.</p>`;
+  }
+  $('dAction').innerHTML = action;
+  go('detail');
+}
+
+async function publishListing() {
+  const title = $('pTitle').value.trim();
+  const desc = $('pDesc').value.trim();
+  if (title.length < 3) return showPostErr('أدخل مسمى واضحاً');
+  if (desc.length < 40) return showPostErr('الوصف يجب أن يكون 40 حرفاً على الأقل');
+  const { error } = await sb.from('listings').insert({
+    owner_id: me.id, kind: postKind, title,
+    category: $('pCat').value, wilaya: $('pWilaya').value,
+    org_name: $('pOrg').value.trim() || null,
+    contract: 'دوام كامل', pay_text: $('pPay').value.trim() || 'حسب الاتفاق',
+    description: desc
+  });
+  if (error) return showPostErr(translate(error.message));
+  toast('تم نشر العرض بنجاح');
+  ['pTitle','pOrg','pPay','pDesc'].forEach(id => $(id).value = '');
+  go('home');
+}
+function showPostErr(m) { $('postErr').textContent = m; $('postErr').classList.add('show'); }
+function setPostKind(k) {
+  postKind = k;
+  $('pKindJob').classList.toggle('on', k === 'job');
+  $('pKindSvc').classList.toggle('on', k === 'service');
+}
+
+/* ===== Conversations (jobs only: seeker <-> employer) ===== */
+async function applyAndMessage() {
+  if (!me) return go('auth');
+  await sb.from('applications').insert({ listing_id: current.id, seeker_id: me.id }).then(() => {}, () => {});
+  let { data: conv } = await sb.from('conversations').select('*')
+    .eq('listing_id', current.id).eq('seeker_id', me.id).maybeSingle();
+  if (!conv) {
+    const { data, error } = await sb.from('conversations').insert({
+      listing_id: current.id, seeker_id: me.id, employer_id: current.owner_id
+    }).select().single();
+    if (error) return toast(translate(error.message), true);
+    conv = data;
+    await sb.from('messages').insert({ conversation_id: conv.id, sender_id: me.id, body: 'تقدّمت للوظيفة وأرفقت سيرتي الذاتية.' });
+  }
+  openChat(conv, current);
+}
+
+async function loadThreads() {
+  if (!me) return;
+  $('msgRole').textContent = me.role === 'employer' ? 'محادثات المرشحين لوظائفك' : 'محادثاتك مع أصحاب العمل';
+  const col = me.role === 'employer' ? 'employer_id' : 'seeker_id';
+  const { data, error } = await sb.from('conversations')
+    .select('*, listings(title), seeker:profiles!conversations_seeker_id_fkey(full_name), employer:profiles!conversations_employer_id_fkey(full_name, org_name)')
+    .eq(col, me.id).order('created_at', { ascending: false });
+  if (error) { $('convList').innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (!data.length) { $('convList').innerHTML = '<div class="empty" style="margin:0 16px">لا توجد محادثات بعد.</div>'; return; }
+  $('convList').innerHTML = data.map(c => {
+    const other = me.role === 'employer' ? c.seeker?.full_name : (c.employer?.org_name || c.employer?.full_name);
+    return `<div class="conv" onclick="openChatById(${c.id})">
+      <div class="av">${me.role === 'employer' ? '👤' : '🏢'}</div>
+      <div style="flex:1;min-width:0"><div class="nm">${esc(other)}</div>
+      <div class="jb">${esc(c.listings?.title || '')}</div></div></div>`;
+  }).join('');
+  refreshUnread();
+}
+
+async function openChatById(id) {
+  const { data: c } = await sb.from('conversations').select('*, listings(*)').eq('id', id).single();
+  openChat(c, c.listings);
+}
+
+async function openChat(conv, listing) {
+  thread = conv;
+  $('cName').textContent = me.role === 'employer' ? 'مرشح' : (listing?.org_name || 'صاحب العمل');
+  $('cSub').textContent = me.role === 'employer' ? 'طالب عمل' : 'صاحب عمل';
+  $('cJob').textContent = (listing?.title || '') + ' · ' + (listing?.wilaya || '');
+  go('chat');
+  await renderMsgs();
+  await sb.from('messages').update({ is_read: true }).eq('conversation_id', conv.id).neq('sender_id', me.id).eq('is_read', false);
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(renderMsgs, 4000);
+}
+
+async function renderMsgs() {
+  if (!thread) return;
+  const { data, error } = await sb.from('messages').select('*').eq('conversation_id', thread.id).order('created_at');
+  if (error) return toast(translate(error.message), true);
+  $('msgs').innerHTML = '<div class="sysb">المحادثة داخل المنصة فقط، لا تُشارك أرقام الهاتف.</div>' + data.map(m =>
+    `<div class="bub ${m.sender_id === me.id ? 'me' : ''}">${esc(m.body)}<div class="mt">${new Date(m.created_at).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'})}</div></div>`
+  ).join('');
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+async function sendMsg() {
+  const body = $('input').value.trim();
+  if (!body || !thread) return;
+  const { error } = await sb.from('messages').insert({ conversation_id: thread.id, sender_id: me.id, body });
+  if (error) {
+    toast(/معلومات التواصل/.test(error.message) ? 'لا يُسمح بمشاركة أرقام الهاتف أو الروابط داخل المحادثة' : translate(error.message), true);
+    return;
+  }
+  $('input').value = '';
+  renderMsgs();
+}
+
+async function refreshUnread() {
+  if (!me) return;
+  const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('is_read', false).neq('sender_id', me.id);
+  const dot = $('unreadDot');
+  if (dot) { dot.textContent = count || ''; dot.classList.toggle('show', !!count); }
+}
+
+/* ===== Init ===== */
+(async function init() {
+  await loadMe();
+  go(me ? 'home' : 'auth');
+  if (me) loadListings();
+})();
+</script>
+</body>
+</html>

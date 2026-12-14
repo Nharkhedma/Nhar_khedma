@@ -440,7 +440,8 @@ function tr(m){
 async function loadMe(){
   const {data:{user}}=await sb.auth.getUser();
   if(!user){me=null;return;}
-const {data}=await sb.from('profiles').select('id,role,full_name,org_name,wilaya,commune,phone_verified,identity_verified,avatar_url,bio,created_at').eq('id',user.id).maybeSingle();
+const {data,error:pErr}=await sb.from('profiles').select('id,role,full_name,org_name,wilaya,commune,phone_verified,identity_verified,avatar_url,bio,created_at').eq('id',user.id).maybeSingle();
+if(pErr)toast('خطأ الملف: '+pErr.message,true);
   me=data?{...data,email:user.email}:null;
 }
 async function logout(){await sb.auth.signOut();me=null;toast('تم تسجيل الخروج');go('home');}

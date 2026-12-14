@@ -417,11 +417,9 @@ async function doAuth(){
       if(!phone)throw new Error('رقم الهاتف غير صحيح، مثال: 0550123456 أو 550123456');
       if(!wilaya)throw new Error('اختر الولاية');
       if(signupRole==='employer'&&!org)throw new Error('أدخل اسم المؤسسة');
-      const {data,error}=await sb.auth.signUp({email,password:pass});
+            const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{role:signupRole,full_name:name,org_name:org,phone,wilaya,commune}}});
       if(error)throw error;
-      if(!data.session)throw new Error('أوقف خيار Confirm email في Supabase للتجربة ثم أعد المحاولة');
-      const {error:pe}=await sb.from('profiles').insert({id:data.user.id,role:signupRole,full_name:name,org_name:org||null,phone,wilaya,commune:commune||null});
-      if(pe)throw pe;
+      if(!data.session)throw new Error('تم إنشاء الحساب، افتح بريدك لتأكيده ثم سجّل الدخول');
     }
     await loadMe();
     toast('أهلاً '+me.full_name);

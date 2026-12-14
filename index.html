@@ -427,7 +427,7 @@ async function doAuth(){
   }catch(e){showErr(tr(e.message));}
   finally{$('authBtn').disabled=false;}
 }
-function tr(m){
+function tr(m){   if(/Database error saving new user/i.test(m))return 'تعذر إنشاء الحساب: رقم الهاتف مستعمل مسبقاً أو بيانات غير صالحة';
   if(/Invalid login/i.test(m))return 'البريد أو كلمة المرور غير صحيحة. إن لم يكن لديك حساب فاختر إنشاء حساب.';
   if(/already registered/i.test(m))return 'هذا البريد مسجل مسبقاً، سجّل الدخول';
   if(/duplicate key.*phone/i.test(m))return 'رقم الهاتف مسجل مسبقاً';

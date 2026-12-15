@@ -1538,3 +1538,23 @@ if('serviceWorker' in navigator){
 </script>
 </body>
 </html>
+{
+  "name": "نهار خدمة",
+  "short_name": "نهار خدمة",
+  "description": "منصة جزائرية لعروض العمل والخدمات",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1411",
+  "theme_color": "#0b1411",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
+/* Service Worker بسيط: لا يخزّن شيئًا، فلا تبقى نسخ قديمة من الموقع */
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',()=>{});

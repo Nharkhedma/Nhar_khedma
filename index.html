@@ -787,3 +787,754 @@ async function openChat(conv,l){
   if(box&&bar)box.appendChild(bar);
 })();
 </script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1411">
+<meta name="description" content="نهار خدمة: منصة جزائرية لعروض العمل والخدمات في كل الولايات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>نهار خدمة | Nhar Khadma</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--g:#3eae7e;--g2:#2d8c63;--gd:#0f2a21;--bg:#0b1411;--card:#111f1a;--card2:#152820;--line:#1f3a2f;--tx:#eef5f1;--mu:#8ea79b;--err:#e5534b;--gold:#e7b75c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#060d0a}
+body{font-family:"Cairo",system-ui,sans-serif;color:var(--tx);display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;background:var(--bg);min-height:100vh;position:relative;padding-bottom:90px;overflow-x:hidden}
+.screen{display:none;animation:fi .25s ease}.screen.show{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* الرأس */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+.brand{text-align:right}
+.brand b{display:block;font-size:20px;font-weight:800}
+.brand small{display:block;font-size:10.5px;letter-spacing:3px;color:var(--mu);margin-top:2px}
+.mark{width:44px;height:44px;border-radius:14px;background:var(--g);color:#0b1411;display:grid;place-items:center;font-weight:800;font-size:20px}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;font-size:16px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#0b1411;display:grid;place-items:center;font-weight:800;cursor:pointer}
+
+/* الهيرو */
+.hero{margin:8px 14px 0;border-radius:26px;padding:22px 18px 18px;background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.18),transparent 45%),linear-gradient(150deg,#3eae7e,#2a7f5a);color:#fff;position:relative;overflow:hidden}
+.badge{display:inline-block;font-size:12px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+.hero h1{font-size:27px;font-weight:800;line-height:1.35;margin:14px 0 8px;text-align:center}
+.hero p{font-size:13.5px;line-height:1.8;text-align:center;opacity:.92}
+.sbox{background:#0c1a15;border-radius:22px;padding:14px;margin-top:18px;display:grid;gap:10px}
+.sbox input,.sbox select{width:100%;font:inherit;font-size:14px;color:var(--tx);background:#162a22;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+.sbox input::placeholder{color:var(--mu)}
+.sbox button{font:inherit;font-weight:800;font-size:15px;color:#0b1411;background:var(--g);border:none;border-radius:14px;padding:13px;cursor:pointer}
+
+/* أقسام */
+section{padding:0 16px}
+.sh{display:flex;justify-content:space-between;align-items:end;margin:26px 2px 12px}
+.sh h2{font-size:19px;font-weight:800}
+.sh p{font-size:12.5px;color:var(--mu);margin-top:3px}
+.sh a{font-size:13px;color:var(--g);font-weight:700;cursor:pointer;text-decoration:none}
+
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;display:grid;justify-items:center;gap:8px}
+.cat .ic{width:52px;height:52px;border-radius:16px;background:#172e25;display:grid;place-items:center;font-size:22px}
+.cat.on{border-color:var(--g)}
+
+.wil{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wchip{font:inherit;font-size:12.5px;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.wchip.on{background:var(--g);color:#0b1411;border-color:var(--g)}
+
+.cta{margin:26px 16px 0;background:linear-gradient(160deg,#1a3a2e,#0f231c);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:10px}
+.cta h3{font-size:19px;font-weight:800}
+.cta p{font-size:13px;color:var(--mu);line-height:1.8}
+.btn{width:100%;font:inherit;font-weight:800;font-size:15px;color:#0b1411;background:var(--g);border:none;border-radius:16px;padding:14px;cursor:pointer;margin-top:6px}
+.btn.alt{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+
+/* بطاقات */
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px;cursor:pointer;position:relative}
+.lcard.feat{border-color:var(--gold)}
+.lcard h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lcard .sub{font-size:12.5px;color:var(--mu);margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{font-size:12px;background:#172e25;padding:5px 10px;border-radius:10px;color:#cfe3d9}
+.chip.pay{background:#1d4a3a;color:#b9f0d4;font-weight:800}
+.vb{font-size:10.5px;color:#8ff0bd;background:#15382b;padding:2px 8px;border-radius:999px;font-weight:700}
+.fb{position:absolute;top:-9px;inset-inline-start:14px;background:var(--gold);color:#0b1411;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+
+/* الحقول والنماذج */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:14px 16px 0}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#cfe3d9}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:15px;color:var(--tx);background:#0c1a15;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g)}
+.field textarea{min-height:110px;resize:vertical;line-height:1.7}
+.field input::placeholder,.field textarea::placeholder{color:#5f776b}
+.ltr{direction:ltr;text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0c1a15;padding:5px;border-radius:16px;border:1px solid var(--line)}
+.tabs button{font:inherit;font-size:14px;font-weight:700;color:var(--mu);background:none;border:none;padding:10px;border-radius:12px;cursor:pointer}
+.tabs button.on{background:var(--g);color:#0b1411}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.role{font:inherit;font-size:12.5px;font-weight:700;color:var(--tx);background:#0c1a15;border:1px solid var(--line);border-radius:16px;padding:12px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px}
+.role .e{font-size:20px}
+.role.on{border-color:var(--g);background:#15382b;color:#b9f0d4}
+.err{display:none;color:#ffb4ae;background:#3a1716;border:1px solid #6b2a28;padding:10px 12px;border-radius:12px;font-size:13px;margin-top:12px;line-height:1.7}
+.err.show{display:block}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer}
+.pill.on{background:var(--g);color:#0b1411;border-color:var(--g)}
+.empty{text-align:center;color:var(--mu);padding:36px 16px;font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:22px;margin:0 2px}
+.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}
+
+/* تفاصيل */
+.dhead{padding:14px 16px 0;display:flex;align-items:center;gap:10px}
+.dbox{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.dbox h1{font-size:21px;font-weight:800;line-height:1.4}
+.dbox .desc{font-size:14px;line-height:1.9;color:#cfe3d9;margin-top:14px;white-space:pre-wrap}
+.dbar{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:20px}
+.dbar button{font:inherit;font-weight:800;font-size:14.5px;border-radius:16px;padding:14px;border:none;cursor:pointer}
+
+/* الرسائل */
+.conv{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px;margin:0 16px 10px;cursor:pointer}
+.conv .cav{width:46px;height:46px;border-radius:16px;background:#172e25;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.conv .nm{font-weight:800;font-size:14.5px}
+.conv .jb{font-size:12px;color:var(--g);font-weight:700;margin-top:2px}
+.conv .lt{font-size:12.5px;color:var(--mu);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice{margin:12px 16px 0;background:#2b2412;border:1px solid #5a4a1d;color:#f1d99a;font-size:12.5px;line-height:1.8;padding:11px 13px;border-radius:16px}
+.chead{background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;gap:10px;align-items:center}
+.chead b{display:block;font-size:14.5px}.chead small{font-size:12px;color:var(--mu)}
+.jobbar{background:#15382b;color:#b9f0d4;font-size:12.5px;padding:9px 14px;font-weight:700}
+.msgs{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:50vh}
+.bub{max-width:78%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.7;background:var(--card2);border:1px solid var(--line);align-self:flex-start;word-wrap:break-word}
+.bub.me{background:var(--g);color:#0b1411;border-color:var(--g);align-self:flex-end}
+.bub .mt{font-size:10.5px;opacity:.7;margin-top:4px}
+.sysb{align-self:center;font-size:12px;color:#f1d99a;background:#2b2412;border:1px solid #5a4a1d;padding:8px 12px;border-radius:12px;text-align:center;line-height:1.6}
+.composer{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0c1a15;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:flex-end;z-index:20}
+.composer textarea{flex:1;font:inherit;font-size:14px;color:var(--tx);background:#162a22;border:1px solid var(--line);border-radius:18px;padding:10px 14px;resize:none;max-height:100px;outline:none}
+.composer button{width:44px;height:44px;border-radius:50%;border:none;background:var(--g);color:#0b1411;font-size:17px;cursor:pointer}
+
+/* الشريط السفلي */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0c1a15;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:30}
+.nav button{background:none;border:none;font:inherit;font-size:11px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.nav .ni{font-size:19px;line-height:1}
+.nav button.on{color:var(--g);font-weight:800}
+.nav .dot{position:absolute;margin-top:-18px;margin-inline-start:20px;background:var(--gold);color:#0b1411;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:none;place-items:center;padding:0 5px}
+.nav .dot.show{display:grid}
+
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--g);color:#0b1411;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:92%;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ====== الرئيسية ====== -->
+<div class="screen show" id="s-home">
+  <div class="top">
+    <button class="ibtn" onclick="toast('الإشعارات قريباً')">🔔</button>
+    <div class="brand"><b>نهار خدمة</b><small>NHAR KHADMA</small></div>
+    <div class="mark">ن</div>
+  </div>
+
+  <div class="hero">
+    <span class="badge">منصة جزائرية للعمل والخدمات</span>
+    <h1>لقّي خدمتك.<br>وانشر خدمتك.</h1>
+    <p>عروض عمل، حرفيون ومقدمو خدمات في 58 ولاية. ابحث بالولاية والبلدية دون الحاجة إلى تحديد موقعك.</p>
+    <div class="sbox">
+      <input id="hq" placeholder="ابحث عن وظيفة أو خدمة...">
+      <select id="hw"></select>
+      <button onclick="homeSearch()">ابحث</button>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><div><h2>التصنيفات</h2><p>اختر المجال الذي يناسبك</p></div></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>تصفح حسب الولاية</h2><p>كل الولايات الجزائرية الـ58</p></div></div>
+    <div class="wil" id="wilChips"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>أحدث عروض العمل</h2></div><a onclick="go('jobs')">عرض الكل ←</a></div>
+    <div id="homeJobs"></div>
+  </section>
+
+  <section>
+    <div class="sh"><div><h2>أحدث الخدمات</h2><p>حرفيون ومقدمو خدمات في ولايتك</p></div><a onclick="go('services')">عرض الكل ←</a></div>
+    <div id="homeSvcs"></div>
+  </section>
+
+  <div class="cta">
+    <h3>هل تبحث عن موظفين؟</h3>
+    <p>انشر عرض عملك وتواصل مع المرشحين المناسبين في ولايتك.</p>
+    <button class="btn" onclick="goPost()">انشر عرض عمل</button>
+  </div>
+</div>
+
+<!-- ====== الوظائف ====== -->
+<div class="screen" id="s-jobs">
+  <div class="dhead"><button class="ibtn" onclick="go('home')">→</button><h2 style="font-size:19px;font-weight:800">عروض العمل</h2></div>
+  <section style="margin-top:14px">
+    <div class="sbox" style="margin:0;background:var(--card);border:1px solid var(--line)">
+      <input id="jq" placeholder="عنوان الوظيفة أو اسم المؤسسة">
+      <select id="jw"></select>
+      <button onclick="loadKind('job','jq','jw','jobList')">بحث</button>
+    </div>
+  </section>
+  <div id="jobList" style="padding:12px 16px 0"></div>
+</div>
+
+<!-- ====== الخدمات ====== -->
+<div class="screen" id="s-services">
+  <div class="dhead"><button class="ibtn" onclick="go('home')">→</button><h2 style="font-size:19px;font-weight:800">الخدمات</h2></div>
+  <section style="margin-top:14px">
+    <div class="sbox" style="margin:0;background:var(--card);border:1px solid var(--line)">
+      <input id="sq" placeholder="ابحث عن خدمة: كهرباء، خياطة، نقل...">
+      <select id="sw"></select>
+      <button onclick="loadKind('service','sq','sw','svcList')">بحث</button>
+    </div>
+  </section>
+  <div id="svcList" style="padding:12px 16px 0"></div>
+</div>
+
+<!-- ====== تفاصيل ====== -->
+<div class="screen" id="s-detail">
+  <div class="dhead"><button class="ibtn" onclick="back()">→</button></div>
+  <div class="dbox">
+    <h1 id="dTitle"></h1>
+    <div class="chips" id="dMeta"></div>
+    <div class="desc" id="dDesc"></div>
+    <div class="dbar" id="dBar"></div>
+  </div>
+</div>
+
+<!-- ====== الرسائل ====== -->
+<div class="screen" id="s-messages">
+  <div class="top"><div class="brand" style="text-align:right"><b>الرسائل</b><small id="msgRole"></small></div></div>
+  <div class="notice"><b>قواعد التواصل:</b> المحادثة داخل المنصة فقط بين صاحب الإعلان والمهتم به. لا تُشارك أرقام الهاتف أو الحسابات الخارجية.</div>
+  <div style="padding-top:12px" id="convList"></div>
+</div>
+
+<!-- ====== المحادثة ====== -->
+<div class="screen" id="s-chat">
+  <div class="chead"><button class="ibtn" onclick="go('messages')">→</button><div><b id="cName"></b><small id="cSub"></small></div></div>
+  <div class="jobbar" id="cJob"></div>
+  <div class="msgs" id="msgs"></div>
+  <div style="height:120px"></div>
+  <div class="composer"><textarea id="input" rows="1" placeholder="اكتب رسالتك..."></textarea><button onclick="sendMsg()">➤</button></div>
+</div>
+
+<!-- ====== تسجيل الدخول والتسجيل ====== -->
+<div class="screen" id="s-auth">
+  <div class="top"><div class="mark">ن</div><div class="brand"><b>نهار خدمة</b><small>NHAR KHADMA</small></div></div>
+  <div class="panel">
+    <div class="tabs">
+      <button id="tLogin" class="on" onclick="authTab('login')">تسجيل الدخول</button>
+      <button id="tSignup" onclick="authTab('signup')">إنشاء حساب</button>
+    </div>
+    <div id="signupOnly" style="display:none">
+      <div class="roles">
+        <button class="role on" data-r="seeker" onclick="setRole('seeker')"><span class="e">🎯</span>باحث عن عمل</button>
+        <button class="role" data-r="employer" onclick="setRole('employer')"><span class="e">🏢</span>صاحب مؤسسة</button>
+        <button class="role" data-r="crafts" onclick="setRole('crafts')"><span class="e">🛠️</span>مقدم خدمات</button>
+      </div>
+      <div class="field"><label>الاسم الكامل</label><input id="fName" placeholder="مثال: يوسف بن علي"></div>
+      <div class="field"><label>اسم المؤسسة (اختياري)</label><input id="fOrg" placeholder="مثال: مطعم الأصالة"></div>
+      <div class="field"><label>رقم الهاتف</label><input id="fPhone" class="ltr" inputmode="tel" placeholder="05 XX XX XX XX"></div>
+      <div class="field"><label>الولاية</label><select id="fWilaya"></select></div>
+      <div class="field"><label>البلدية (اختياري)</label><input id="fCommune" placeholder="مثال: بئر مراد رايس"></div>
+    </div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" class="ltr" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور</label><input id="fPass" class="ltr" type="password" placeholder="6 أحرف على الأقل"></div>
+    <div class="err" id="authErr"></div>
+    <button class="btn" id="authBtn" onclick="doAuth()">دخول</button>
+  </div>
+</div>
+
+<!-- ====== نشر عرض ====== -->
+<div class="screen" id="s-post">
+  <div class="top"><div class="brand"><b>نشر عرض</b><small>يظهر في ولايتك</small></div></div>
+  <div class="panel">
+    <div class="tabs" id="postTabs">
+      <button id="pkJob" class="on" onclick="setPostKind('job')">وظيفة</button>
+      <button id="pkSvc" onclick="setPostKind('service')">خدمة</button>
+    </div>
+    <div class="field"><label>المسمى</label><input id="pTitle" placeholder="مثال: طاهٍ مساعد"></div>
+    <div class="field"><label>المجال</label><select id="pCat"></select></div>
+    <div class="field"><label>الولاية</label><select id="pWilaya"></select></div>
+    <div class="field"><label id="pOrgL">المؤسسة</label><input id="pOrg" placeholder="اسم المؤسسة"></div>
+    <div class="field"><label>الراتب أو السعر</label><input id="pPay" placeholder="مثال: 35,000 د.ج أو حسب الاتفاق"></div>
+    <div class="field"><label>الوصف</label><textarea id="pDesc" placeholder="المهام والمتطلبات وساعات الدوام (40 حرفاً على الأقل)"></textarea></div>
+    <div class="err" id="postErr"></div>
+    <button class="btn" onclick="publishListing()">نشر العرض</button>
+  </div>
+</div>
+
+<!-- ====== حسابي ====== -->
+<div class="screen" id="s-profile">
+  <div class="top"><div class="brand"><b>حسابي</b></div></div>
+  <div class="panel">
+    <div class="av" style="width:64px;height:64px;font-size:26px;border-radius:20px;margin-bottom:12px" id="pAv">؟</div>
+    <h3 id="pName" style="font-size:18px;font-weight:800"></h3>
+    <p class="sub" id="pInfo" style="font-size:12.5px;color:var(--mu);margin-top:6px;line-height:1.7"></p>
+    <span id="pRole" style="display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;background:#15382b;color:#b9f0d4;padding:4px 11px;border-radius:999px"></span>
+  </div>
+  <div style="padding:0 16px"><button class="btn alt" onclick="logout()">تسجيل الخروج</button></div>
+</div>
+
+<div class="screen" id="s-seekpost">
+  <div class="top"><button class="ibtn" onclick="back()">→</button><div class="brand"><b>طلب عمل</b><small>عرّف نفسك لأصحاب العمل في ولايتك</small></div></div>
+  <div class="panel">
+    <div class="field" style="margin-top:0"><label>المهنة</label><input id="sTitle" placeholder="مثال: طباخ"></div>
+    <div class="field"><label>المجال</label><select id="sCat"></select></div>
+    <div class="field"><label>العمر</label><input id="sAge" inputmode="numeric" placeholder="مثال: 28"></div>
+    <div class="field"><label>الولاية</label><select id="sWilaya"></select></div>
+    <div class="field"><label>المنطقة أو البلدية (اختياري)</label><input id="sCommune" placeholder="مثال: باب الزوار"></div>
+    <div class="field"><label>الراتب المتوقع (اختياري)</label><input id="sPay" placeholder="مثال: 35,000 د.ج"></div>
+    <div class="field"><label>نبذة عنك وخبرتك</label><textarea id="sDesc" placeholder="مثال: طباخ بخبرة 5 سنوات في المطبخ الجزائري والمشويات، أبحث عن عمل بدوام كامل في مطعم بالجزائر العاصمة."></textarea></div>
+    <div class="err" id="sErr"></div>
+    <button class="btn" onclick="publishSeeker()">نشر طلب العمل</button>
+  </div>
+</div>
+
+<!-- الشريط السفلي -->
+<nav class="nav" id="nav"></nav>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const SB_URL='https://cyeopoxicaamupbgqesz.supabase.co';
+const SB_KEY='sb_publishable_m6eoW2WCS0sy1xRzEX36rA_nhVsbrRK';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+
+const WILAYAS=['أدرار','الشلف','الأغواط','أم البواقي','باتنة','بجاية','بسكرة','بشار','البليدة','البويرة','تمنراست','تبسة','تلمسان','تيارت','تيزي وزو','الجزائر','الجلفة','جيجل','سطيف','سعيدة','سكيكدة','سيدي بلعباس','عنابة','قالمة','قسنطينة','المدية','مستغانم','المسيلة','معسكر','ورقلة','وهران','البيض','إليزي','برج بوعريريج','بومرداس','الطارف','تندوف','تيسمسيلت','الوادي','خنشلة','سوق أهراس','تيبازة','ميلة','عين الدفلى','النعامة','عين تموشنت','غرداية','غليزان','تيميمون','برج باجي مختار','أولاد جلال','بني عباس','تقرت','عين صالح','عين قزام','تيميمون','جانت','المغير','المنيعة'];
+const WIL=[...new Set(WILAYAS)];
+
+const CATS=[
+  {id:'all',e:'✨',l:'كل التصنيفات'},{id:'it',e:'💻',l:'الإعلام الآلي'},{id:'build',e:'🏗️',l:'البناء'},
+  {id:'rest',e:'🍽️',l:'المطاعم'},{id:'health',e:'🩺',l:'الصحة'},{id:'craft',e:'🧵',l:'الحرف والمهن'},
+  {id:'home',e:'🔧',l:'الخدمات المنزلية'},{id:'trans',e:'🚚',l:'النقل'},{id:'admin',e:'💼',l:'الإدارة'},
+  {id:'trade',e:'🛒',l:'التجارة'},{id:'edu',e:'🎓',l:'التعليم'},{id:'other',e:'📌',l:'أعمال أخرى'}
+];
+const CATICON=Object.fromEntries(CATS.map(c=>[c.id,c.e]));
+
+let me=null, authMode='login', signupRole='seeker';
+let postKind='job', curListing=null, thread=null, poll=null, homeCat='all', sending=false;
+const hist=[];
+const loadSeq={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=d=>new Date(d).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+/* توحيد النص العربي للبحث: التشكيل والهمزات والتاء المربوطة */
+const norm=s=>String(s??'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* قوائم مشتركة */
+function fillSelect(id,items,first){
+  $(id).innerHTML=(first?`<option value="">${first}</option>`:'')+items.map(x=>`<option>${x}</option>`).join('');
+}
+function fillAll(){
+  fillSelect('hw',WIL,'كل الولايات');
+  fillSelect('jw',WIL,'كل الولايات');
+  fillSelect('sw',WIL,'كل الولايات');
+  fillSelect('fWilaya',WIL,'اختر الولاية');
+  fillSelect('pWilaya',WIL);
+  $('pCat').innerHTML=CATS.filter(c=>c.id!=='all').map(c=>`<option value="${c.id}">${c.l}</option>`).join('');
+  $('wilChips').innerHTML=WIL.map(w=>`<button class="wchip" onclick="goWil('${w}')">${w}</button>`).join('');
+}
+function renderCats(){
+  $('cats').innerHTML=CATS.filter(c=>c.id!=='all').slice(0,9).map(c=>
+    `<button class="cat ${c.id===homeCat?'on':''}" onclick="homeCatGo('${c.id}')"><span class="ic">${c.e}</span>${c.l}</button>`).join('');
+}
+function homeCatGo(id){go('jobs');loadKind('job','jq','jw','jobList',id);}
+function goWil(w){$('jw').value=w;go('jobs');$('jw').value=w;loadKind('job','jq','jw','jobList');}
+
+/* التنقل */
+function go(name,noPush){
+  if(name==='post'){
+    if(!me){toast('سجّل الدخول أولاً',true);return go('auth');}
+    if(me.role!=='employer'&&me.role!=='crafts'){toast('النشر لأصحاب المؤسسات ومقدمي الخدمات فقط',true);return go('home');}
+    preparePost();
+  }
+  const cur=document.querySelector('.screen.show');
+  if(cur&&!noPush&&cur.id!=='s-'+name)hist.push(cur.id.slice(2));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  $('s-'+name).classList.add('show');
+  window.scrollTo(0,0);
+  if(name!=='chat'&&poll){clearInterval(poll);poll=null;}
+  if(name==='home')loadHome();
+  if(name==='jobs')loadKind('job','jq','jw','jobList');
+  if(name==='services')loadKind('service','sq','sw','svcList');
+  if(name==='messages')loadThreads();
+  if(name==='profile')renderProfile();
+  renderNav(name);
+}
+function back(){go(hist.pop()||'home',true);}
+
+function renderNav(active){
+  const items=[
+    {id:'home',e:'🏠',l:'الرئيسية'},
+    {id:'services',e:'🛠️',l:'الخدمات'},
+    {id:'jobs',e:'💼',l:'الوظائف'},
+    {id:'messages',e:'💬',l:'الرسائل'},
+    {id:me?'profile':'auth',e:'👤',l:me?'حسابي':'دخول'}
+  ];
+  $('nav').innerHTML=items.map(it=>`<button class="${(it.id===active)?'on':''}" onclick="go('${it.id}')">
+    <span class="ni">${it.e}</span>${it.l}${it.id==='messages'?'<span class="dot" id="unread"></span>':''}</button>`).join('');
+  refreshUnread();
+}
+
+/* التسجيل */
+function authTab(t){
+  authMode=t;
+  $('tLogin').classList.toggle('on',t==='login');
+  $('tSignup').classList.toggle('on',t==='signup');
+  $('signupOnly').style.display=t==='signup'?'block':'none';
+  $('authBtn').textContent=t==='login'?'دخول':'إنشاء الحساب';
+  $('authErr').classList.remove('show');
+}
+function setRole(r){signupRole=r;document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.r===r));}
+function showErr(m){$('authErr').textContent=m;$('authErr').classList.add('show');}
+
+/* صيغة الهاتف: تقبل 05XXXXXXXX و 5XXXXXXXX وتحفظه موحداً */
+function normPhone(v){
+  let p=String(v||'').replace(/[\s\-]/g,'');
+  p=p.replace(/^\+?213/,'');
+  if(/^0[567]\d{8}$/.test(p)) return p;
+  if(/^[567]\d{8}$/.test(p)) return '0'+p;
+  return null;
+}
+
+async function doAuth(){
+  const email=$('fEmail').value.trim(), pass=$('fPass').value;
+  $('authErr').classList.remove('show');
+  if(!/^\S+@\S+\.\S+$/.test(email))return showErr('أدخل بريداً إلكترونياً صحيحاً');
+  if(pass.length<6)return showErr('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+  $('authBtn').disabled=true;
+  try{
+    if(authMode==='login'){
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+    }else{
+      const name=$('fName').value.trim();
+      const phone=normPhone($('fPhone').value);
+      const org=$('fOrg').value.trim();
+      const wilaya=$('fWilaya').value;
+      const commune=$('fCommune').value.trim();
+      if(name.length<3)throw new Error('أدخل الاسم الكامل');
+      if(!phone)throw new Error('رقم الهاتف غير صحيح، مثال: 0550123456 أو 550123456');
+      if(!wilaya)throw new Error('اختر الولاية');
+      if(signupRole==='employer'&&!org)throw new Error('أدخل اسم المؤسسة');
+      /* الملف الشخصي تنشئه قاعدة البيانات تلقائياً مع الحساب (Trigger) */
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{role:signupRole,full_name:name,org_name:org,phone,wilaya,commune}}});
+      if(error)throw error;
+      if(!data.session)throw new Error('تم إنشاء الحساب، افتح بريدك لتأكيده ثم سجّل الدخول');
+    }
+    await loadMe();
+    if(!me){
+      await sb.auth.signOut();
+      throw new Error('حسابك غير مكتمل البيانات. أنشئ حساباً جديداً أو تواصل معنا.');
+    }
+    toast('أهلاً '+me.full_name);
+    go('home');
+  }catch(e){showErr(tr(e.message));}
+  finally{$('authBtn').disabled=false;}
+}
+function tr(m){
+  m=String(m||'');
+  if(/Invalid login/i.test(m))return 'البريد أو كلمة المرور غير صحيحة. إن لم يكن لديك حساب فاختر إنشاء حساب.';
+  if(/already registered/i.test(m))return 'هذا البريد مسجل مسبقاً، سجّل الدخول';
+  if(/duplicate key.*phone/i.test(m))return 'رقم الهاتف مسجل مسبقاً';
+  if(/rate limit/i.test(m))return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة';
+  if(/معلومات التواصل/.test(m))return 'لا يُسمح بمشاركة أرقام الهاتف أو الروابط داخل المحادثة';
+  if(/Database error saving new user/i.test(m))return 'تعذر إنشاء الحساب: رقم الهاتف مستعمل مسبقاً أو بيانات غير صالحة';
+  if(/duplicate key/i.test(m))return 'هذا السجل موجود مسبقاً';
+  if(/row-level security/i.test(m))return 'غير مسموح لك بهذا الإجراء';
+  if(/permission denied/i.test(m))return 'ليست لديك صلاحية لهذا الإجراء';
+  if(/JWT|expired/i.test(m))return 'انتهت الجلسة، سجّل الدخول من جديد';
+  if(/Failed to fetch|NetworkError|network/i.test(m))return 'تعذر الاتصال بالإنترنت، أعد المحاولة';
+  if(/null value in column/i.test(m))return 'بيانات ناقصة، أكمل الحقول المطلوبة';
+  return m;
+}
+const PROFILE_COLS='id,role,full_name,org_name,wilaya,commune,phone_verified,identity_verified,avatar_url,bio,created_at';
+async function loadMe(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){me=null;return;}
+  const {data,error}=await sb.from('profiles').select(PROFILE_COLS).eq('id',user.id).maybeSingle();
+  if(error)toast(tr(error.message),true);
+  me=data?{...data,email:user.email}:null;
+}
+async function logout(){
+  me=null;
+  await sb.auth.signOut();
+  toast('تم تسجيل الخروج');
+  go('home');
+}
+function renderProfile(){
+  if(!me){go('auth');return;}
+  $('pAv').textContent=(me.full_name||'؟').charAt(0);
+  $('pName').textContent=me.full_name;
+  $('pInfo').textContent=[me.org_name,me.wilaya,me.commune,me.email].filter(Boolean).join(' · ');
+  $('pRole').textContent=me.role==='employer'?'صاحب مؤسسة':me.role==='crafts'?'مقدم خدمات':'باحث عن عمل';
+}
+
+/* الرئيسية */
+async function loadHome(){
+  renderCats();
+  const q=k=>sb.from('listings').select('*').eq('is_active',true).eq('kind',k).order('created_at',{ascending:false}).limit(3);
+  const [{data:jobs},{data:svcs}]=await Promise.all([q('job'),q('service')]);
+  $('homeJobs').innerHTML=jobs&&jobs.length?jobs.map(card).join(''):'<div class="empty"><b>لا توجد عروض بعد</b>كن أول من ينشر عرض عمل على المنصة.</div>';
+  $('homeSvcs').innerHTML=svcs&&svcs.length?svcs.map(card).join(''):'<div class="empty"><b>لا توجد خدمات بعد</b>أضف خدمتك ليصل إليك العملاء في ولايتك.</div>';
+}
+function homeSearch(){
+  $('jq').value=$('hq').value.trim();
+  $('jw').value=$('hw').value;
+  go('jobs');
+}
+
+/* القوائم */
+function card(l){
+  const badge=l.kind==='seeker'?'<span class="vb" style="background:#3a2f12;color:#f1d99a">طلب عمل</span>':'';
+  return `<div class="lcard ${l.is_featured?'feat':''}" onclick="openListing(${Number(l.id)})">
+    ${l.is_featured?'<span class="fb">⭐ مميز</span>':''}
+    <h3>${CATICON[l.category]||'📌'} ${esc(l.title)} ${badge}</h3>
+    <div class="sub">${esc(l.org_name||'')} · ${esc(l.wilaya)}</div>
+    <div class="chips"><span class="chip">${esc(l.contract||'')}</span><span class="chip pay">${esc(l.pay_text||'حسب الاتفاق')}</span></div>
+  </div>`;
+}
+/* آخر طلب فقط هو الذي يُعرض، فلا تتداخل نتائج طلبين متتاليين */
+async function loadKind(k,qId,wId,listId,catId){
+  const tok=loadSeq[listId]=(loadSeq[listId]||0)+1;
+  const q=norm(($(qId)?.value||'').trim()), w=$(wId)?.value||'';
+  const kinds=k==='job'?['job','seeker']:[k];
+  let query=sb.from('listings').select('*').eq('is_active',true).in('kind',kinds)
+    .order('is_featured',{ascending:false}).order('created_at',{ascending:false});
+  if(w)query=query.eq('wilaya',w);
+  if(catId&&catId!=='all')query=query.eq('category',catId);
+  const {data,error}=await query;
+  if(tok!==loadSeq[listId])return;
+  if(error){$(listId).innerHTML=`<div class="empty">${esc(tr(error.message))}</div>`;return;}
+  const rows=q?data.filter(l=>norm(l.title+' '+(l.org_name||'')+' '+l.description).includes(q)):data;
+  $(listId).innerHTML=rows.length?rows.map(card).join(''):`<div class="empty"><b>لا توجد نتائج مطابقة</b>جرّب تغيير الولاية أو التصنيف، أو ابحث بكلمة أخرى.</div>`;
+}
+
+/* التفاصيل */
+function detailBar(l){
+  const btn=(txt,fn,cls,full)=>`<button class="btn ${cls||''}" ${full?'style="grid-column:1/-1"':''} onclick="${fn}">${txt}</button>`;
+  const msgs=btn('رسائلي',"go('messages')",'alt');
+  if(!me)return btn('سجّل الدخول للتواصل',"go('auth')",'',true);
+  if(l.owner_id===me.id)return btn('رسائلي',"go('messages')",'alt',true);
+  if(l.kind==='job'){
+    if(me.role==='seeker')return btn('💬 راسل','contactOwner()','alt')+btn('تقدّم الآن','applyJob()');
+    return btn('رسائلي',"go('messages')",'alt',true);
+  }
+  if(l.kind==='seeker'){
+    if(me.role==='employer')return msgs+btn('💬 تواصل مع صاحب الطلب','contactOwner()');
+    return btn('رجوع إلى الوظائف',"go('jobs')",'alt',true);
+  }
+  return msgs+btn('💬 تواصل','contactOwner()');
+}
+async function openListing(id){
+  const {data:l,error}=await sb.from('listings').select('*').eq('id',id).single();
+  if(error||!l)return toast('تعذر فتح الإعلان',true);
+  curListing=l;
+  $('dTitle').textContent=l.title;
+  $('dMeta').innerHTML=`<span class="chip">📍 ${esc(l.wilaya)}</span><span class="chip">${esc(l.org_name||'')}</span><span class="chip pay">${esc(l.pay_text||'حسب الاتفاق')}</span>`;
+  $('dDesc').textContent=l.description;
+  $('dBar').innerHTML=detailBar(l);
+  go('detail');
+}
+
+/* المحادثات */
+async function findOrCreateConv(l,seekerId,employerId,firstMsg){
+  let {data:conv}=await sb.from('conversations').select('*')
+    .eq('listing_id',l.id).eq('seeker_id',seekerId).eq('employer_id',employerId).maybeSingle();
+  let created=false;
+  if(!conv){
+    const {data,error}=await sb.from('conversations')
+      .insert({listing_id:l.id,seeker_id:seekerId,employer_id:employerId}).select().single();
+    if(error){toast(tr(error.message),true);return null;}
+    conv=data;created=true;
+    await sb.from('messages').insert({conversation_id:conv.id,sender_id:me.id,body:firstMsg});
+  }
+  return {conv,created};
+}
+async function contactOwner(){
+  if(!me)return go('auth');
+  const l=curListing;
+  if(l.owner_id===me.id)return toast('هذا إعلانك',true);
+  const seekerId=l.kind==='seeker'?l.owner_id:me.id;
+  const employerId=l.kind==='seeker'?me.id:l.owner_id;
+  const first=l.kind==='seeker'?'مرحباً، اطلعت على طلبك وأود التواصل معك بخصوص فرصة عمل.'
+    :l.kind==='service'?'مرحباً، أود الاستفسار عن خدمتك.':'مرحباً، أود الاستفسار عن إعلانك.';
+  const r=await findOrCreateConv(l,seekerId,employerId,first);
+  if(r)openChat(r.conv,l);
+}
+async function applyJob(){
+  if(!me)return go('auth');
+  if(me.role!=='seeker'){toast('التقديم لطالبي العمل فقط',true);return;}
+  const l=curListing;
+  await sb.from('applications').insert({listing_id:l.id,seeker_id:me.id}).then(()=>{},()=>{});
+  const r=await findOrCreateConv(l,me.id,l.owner_id,'تقدّمت لهذه الوظيفة، يسعدني التواصل معكم بشأنها.');
+  if(!r)return;
+  toast(r.created?'تم التقديم، يمكنك مراسلة صاحب العمل':'لديك محادثة سابقة حول هذا العرض');
+  openChat(r.conv,l);
+}
+async function loadThreads(){
+  if(!me){$('convList').innerHTML='<div class="empty"><b>سجّل الدخول</b>لعرض رسائلك.</div>';return;}
+  $('msgRole').textContent='محادثاتك';
+  const {data}=await sb.from('conversations')
+    .select('*, listings(title,org_name,kind), seeker:profiles!conversations_seeker_id_fkey(full_name), employer:profiles!conversations_employer_id_fkey(full_name,org_name)')
+    .or(`seeker_id.eq.${me.id},employer_id.eq.${me.id}`)
+    .order('created_at',{ascending:false});
+  if(!data||!data.length){$('convList').innerHTML='<div class="empty"><b>لا توجد محادثات بعد</b>ستظهر هنا محادثاتك.</div>';return;}
+  $('convList').innerHTML=data.map(c=>{
+    const iAmEmployer=c.employer_id===me.id;
+    const other=iAmEmployer?c.seeker?.full_name:(c.employer?.org_name||c.employer?.full_name);
+    return `<div class="conv" onclick="openChatById(${Number(c.id)})"><div class="cav">${iAmEmployer?'👤':'🏢'}</div>
+      <div style="flex:1;min-width:0"><div class="nm">${esc(other)}</div><div class="jb">${esc(c.listings?.title||'')}</div></div></div>`;
+  }).join('');
+  refreshUnread();
+}
+async function openChatById(id){
+  const {data:c,error}=await sb.from('conversations').select('*, listings(*)').eq('id',id).single();
+  if(error||!c)return toast('تعذر فتح المحادثة',true);
+  openChat(c,c.listings);
+}
+function chatTitle(conv,l){
+  const iAmEmployer=conv.employer_id===me.id;
+  const k=l?.kind;
+  if(k==='seeker')return {name:iAmEmployer?(l.org_name||'طالب عمل'):'صاحب عمل',sub:iAmEmployer?'أنت صاحب العمل':'أنت طالب العمل'};
+  if(k==='service')return {name:iAmEmployer?'عميل':(l.org_name||'مقدم الخدمة'),sub:iAmEmployer?'أنت مقدم الخدمة':'أنت العميل'};
+  return {name:iAmEmployer?'مرشح':(l?.org_name||'صاحب العمل'),sub:iAmEmployer?'أنت صاحب العمل':'أنت طالب العمل'};
+}
+async function openChat(conv,l){
+  thread=conv;thread._n=-1;
+  const t=chatTitle(conv,l);
+  $('cName').textContent=t.name;
+  $('cSub').textContent=t.sub;
+  $('cJob').textContent=(l?.title||'')+' · '+(l?.wilaya||'');
+  go('chat');
+  await renderMsgs(true);
+  if(poll)clearInterval(poll);
+  poll=setInterval(()=>renderMsgs(false),4000);
+}
+async function renderMsgs(first){
+  const t=thread;
+  if(!t)return;
+  const {data,error}=await sb.from('messages').select('*').eq('conversation_id',t.id).order('created_at');
+  if(t!==thread)return;
+  if(error)return toast(tr(error.message),true);
+  if(!first&&data.length===t._n)return;
+  const grow=data.length!==t._n;
+  t._n=data.length;
+  $('msgs').innerHTML='<div class="sysb">المحادثة داخل المنصة فقط، لا تُشارك أرقام الهاتف أو الروابط.</div>'+data.map(m=>
+    `<div class="bub ${m.sender_id===me.id?'me':''}">${esc(m.body)}<div class="mt">${tm(m.created_at)}</div></div>`).join('');
+  if(grow)window.scrollTo(0,document.body.scrollHeight);
+  if(data.some(m=>m.sender_id!==me.id&&m.is_read===false)){
+    await sb.from('messages').update({is_read:true}).eq('conversation_id',t.id).neq('sender_id',me.id).eq('is_read',false);
+    refreshUnread();
+  }
+}
+async function sendMsg(){
+  const body=$('input').value.trim();
+  if(!body||!thread||sending)return;
+  sending=true;
+  try{
+    const {error}=await sb.from('messages').insert({conversation_id:thread.id,sender_id:me.id,body});
+    if(error)return toast(tr(error.message),true);
+    $('input').value='';
+    await renderMsgs(false);
+  }finally{sending=false;}
+}
+async function refreshUnread(){
+  if(!me)return;
+  const {count}=await sb.from('messages').select('id',{count:'exact',head:true}).eq('is_read',false).neq('sender_id',me.id);
+  const d=$('unread');
+  if(d){d.textContent=count||'';d.classList.toggle('show',!!count);}
+}
+
+/* نشر عرض (صاحب مؤسسة: وظيفة أو خدمة، مقدم خدمات: خدمة فقط) */
+function setPostKind(k){
+  postKind=k;
+  $('pkJob').classList.toggle('on',k==='job');
+  $('pkSvc').classList.toggle('on',k==='service');
+  $('pTitle').placeholder=k==='service'?'مثال: كهربائي منزلي':'مثال: طاهٍ مساعد';
+  $('pDesc').placeholder=k==='service'?'وصف الخدمة والخبرة ومناطق التغطية (40 حرفاً على الأقل)':'المهام والمتطلبات وساعات الدوام (40 حرفاً على الأقل)';
+}
+function preparePost(){
+  const crafts=me.role==='crafts';
+  $('postTabs').style.display=crafts?'none':'';
+  $('pOrgL').textContent=crafts?'اسم النشاط (اختياري)':'المؤسسة';
+  $('pOrg').placeholder=crafts?'مثال: ورشة الأمل':'اسم المؤسسة';
+  setPostKind(crafts?'service':postKind);
+  if(me.wilaya&&WIL.includes(me.wilaya))$('pWilaya').value=me.wilaya;
+  $('postErr').classList.remove('show');
+}
+function showPostErr(m){$('postErr').textContent=m;$('postErr').classList.add('show');}
+async function publishListing(){
+  $('postErr').classList.remove('show');
+  if(!me)return go('auth');
+  const title=$('pTitle').value.trim(), desc=$('pDesc').value.trim();
+  const k=me.role==='crafts'?'service':postKind;
+  if(title.length<3)return showPostErr('أدخل مسمى واضحاً');
+  if(desc.length<40)return showPostErr('الوصف يجب أن يكون 40 حرفاً على الأقل');
+  const {error}=await sb.from('listings').insert({owner_id:me.id,kind:k,title,category:$('pCat').value,wilaya:$('pWilaya').value,org_name:$('pOrg').value.trim()||(me.role==='crafts'?me.full_name:null),contract:k==='service'?'خدمة':'دوام كامل',pay_text:$('pPay').value.trim()||'حسب الاتفاق',description:desc});
+  if(error)return showPostErr(tr(error.message));
+  toast('تم نشر العرض بنجاح');
+  ['pTitle','pOrg','pPay','pDesc'].forEach(i=>$(i).value='');
+  go(k==='service'?'services':'home');
+}
+function goPost(){
+  if(!me){toast('سجّل الدخول أولاً',true);return go('auth');}
+  if(me.role==='employer'||me.role==='crafts')return go('post');
+  if(me.role==='seeker'){
+    $('sCat').innerHTML=CATS.filter(c=>c.id!=='all').map(c=>`<option value="${c.id}">${c.l}</option>`).join('');
+    $('sWilaya').innerHTML=WIL.map(w=>`<option>${w}</option>`).join('');
+    if(me.wilaya)$('sWilaya').value=me.wilaya;
+    return go('seekpost');
+  }
+  toast('هذه الخدمة غير متاحة لهذا الحساب',true);
+}
+async function publishSeeker(){
+  const err=$('sErr'); err.classList.remove('show');
+  const fail=m=>{err.textContent=m;err.classList.add('show');};
+  const title=$('sTitle').value.trim(), age=$('sAge').value.trim(), desc=$('sDesc').value.trim();
+  if(title.length<2)return fail('أدخل المهنة');
+  if(!/^\d{2}$/.test(age)||+age<15||+age>70)return fail('أدخل عمراً صحيحاً بين 15 و70');
+  if(desc.length<40)return fail('اكتب نبذة لا تقل عن 40 حرفاً');
+  const {error}=await sb.from('listings').insert({
+    owner_id:me.id, kind:'seeker', title,
+    category:$('sCat').value, wilaya:$('sWilaya').value,
+    commune:$('sCommune').value.trim()||null,
+    org_name:me.full_name, contract:'طلب عمل',
+    pay_text:$('sPay').value.trim()||'حسب الاتفاق',
+    description:'العمر: '+age+' سنة\n'+desc
+  });
+  if(error)return fail(tr(error.message));
+  toast('تم نشر طلبك، سيراه أصحاب العمل في ولايتك');
+  ['sTitle','sAge','sCommune','sPay','sDesc'].forEach(i=>$(i).value='');
+  go('jobs');
+}
+
+/* التشغيل */
+fillAll();
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+sb.auth.onAuthStateChange(ev=>{
+  if(ev==='SIGNED_OUT'&&me){me=null;toast('انتهت الجلسة، سجّل الدخول من جديد',true);go('auth');}
+});
+(async function init(){
+  await loadMe();
+  renderCats();
+  go('home',true);
+})();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>
